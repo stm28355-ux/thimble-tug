@@ -90,6 +90,7 @@ export function step(w) {
   for (let i = 0; i < w.ents.length; i++) {
     const e = w.ents[i];
     if (e.dead) continue;
+    e.px = e.x; e.py = e.y;
     if (!e.boss && !e.part && (Math.abs(e.x - p.x) > 1300 || Math.abs(e.y - p.y) > 1100) && !w.thread.includes(e.id)) continue;
     if (e.flash > 0) e.flash--;
     if (e.boss) { if (e.hitT > 0) e.hitT--; stepBoss(w, e); } else stepFoe(w, e);
