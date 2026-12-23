@@ -17,6 +17,7 @@ export function stitch(w, e) {
   if (w.thread.length >= maxStitch(w)) { if (w.fullT <= 0) { ev(w, 'full', { x: e.x, y: e.y }); w.fullT = 30; } return false; }
   w.thread.push(e.id);
   w.stat.stitch++;
+  if (w.log) w.log.push(['縫う', e.k]);
   ev(w, 'stitch', { x: e.x, y: e.y, n: w.thread.length, kind: e.k });
   return true;
 }
@@ -47,6 +48,8 @@ export function planPull(w) {
   return { mode, n, W, mult, heavy, items, tears, P: n * W * mult + 2 };
 }
 
+const es2 = (w) => [...new Set(w.thread.map((id) => byId(w, id)?.k).filter((k) => ['popo', 'hedge', 'bell'].includes(k)))].sort();
+
 export function startPull(w) {
   const p = w.p;
   const plan = planPull(w);
@@ -55,6 +58,7 @@ export function startPull(w) {
   for (const t of plan.tears) closeTear(w, t);
   w.stat.pull++;
   ev(w, 'pull', { x: p.x, y: p.y, n, mode, ids: w.thread.slice(), tx: heavy.x, ty: heavy.y });
+  if (w.log) w.log.push(['引く', mode, heavy.k, es2(w).join('+'), n, plan.P]);
   const back = w.thread;
   w.thread = [];
   p.dashes = 1;

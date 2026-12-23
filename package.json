@@ -8,6 +8,7 @@
     "test": "node --test \"test/*.test.js\"",
     "serve": "node tools/serve.mjs 5300",
     "bot": "node tools/bot.mjs",
+    "legs": "node tools/legs.mjs",
     "feel": "node tools/feel.mjs",
     "film": "node tools/film.mjs",
     "shots": "node tools/shots.mjs",

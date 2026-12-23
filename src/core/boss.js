@@ -35,6 +35,7 @@ export function stepBoss(w, e) {
 }
 // 大きな一引きが当たった（thread.js から）。ふらついた後、しばらくは糸を振りほどいて縫えない。すぐ次の攻撃が来る
 export function bossHit(w, e, P) {
+  if (e.hp > e.mhp / 2 && e.hp - P <= e.mhp / 2 && w.p.hp < w.p.maxHp) { w.p.hp++; ev(w, 'heal', { x: w.p.x, y: w.p.y }); } // 半分まで減らすと、綿がこぼれて1つ戻る
   if (P >= e.mhp * 0.06) { e.daze = 56; e.nosew = 200; w.thread = w.thread.filter((id) => id !== e.id && byId(w, id)?.owner !== e.id); e.st = 0; e.stT = 0; e.hide = 0; ev(w, 'daze', { x: e.x, y: e.y - e.r }); }
 }
 

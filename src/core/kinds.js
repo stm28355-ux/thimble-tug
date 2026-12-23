@@ -13,14 +13,15 @@ export const K = {
   bell: { name: '鈴', prop: 1, w: 2, r: 20, back: 5 },
   popo: { name: 'ポプリ袋', prop: 1, w: 1, r: 20, mult: 2, back: 7 },
   button: { name: '飾りボタン', fixed: 1, w: 5, r: 22 },
+  pulley: { name: '滑車', fixed: 1, w: 8, r: 23 },
   eyelet: { name: '穴かがり', fixed: 1, w: 5, r: 17 },
   shot: { name: '飛び物', shot: 1, w: 0, r: 9 },
   // ボス（動きは boss.js）
   mothq: { name: '女王ガ', foe: 1, boss: 1, w: 9, hp: 520, r: 46, fly: 1, dup: 2 },
-  zipper: { name: 'ジッパーヘビ', foe: 1, boss: 1, w: 9, hp: 1000, r: 34, fly: 1, dup: 2 },
+  zipper: { name: 'ジッパーヘビ', foe: 1, boss: 1, w: 9, hp: 1000, r: 34, fly: 1, dup: 1 },
   zipseg: { name: 'ジッパーの胴', foe: 1, part: 1, w: 3, r: 25, fly: 1 },
-  iron: { name: 'アイロンガメ', foe: 1, boss: 1, w: 30, hp: 3000, r: 62, fly: 1, dup: 2 },
-  shears: { name: '裁ちばさみ', foe: 1, boss: 1, w: 24, hp: 4400, r: 48, fly: 1, dup: 2 },
+  iron: { name: 'アイロンガメ', foe: 1, boss: 1, w: 30, hp: 2400, r: 62, fly: 1, dup: 1 },
+  shears: { name: '裁ちばさみ', foe: 1, boss: 1, w: 24, hp: 3400, r: 48, fly: 1, dup: 1 },
 };
 // 場所が進むほど布が丈夫になる（体力の倍率）
 export const LV = [1, 2.2, 4.5, 8, 13];

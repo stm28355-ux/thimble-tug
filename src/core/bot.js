@@ -144,7 +144,7 @@ export class Bot {
     const dash = (a, wait, x, jump) => ({ n: jump ? '跳んで飛ぶ' : '飛ぶ', a, f: (t) => ({ x, j: jump && t < wait ? 1 : 0, a, d: t >= wait && t < wait + h ? 1 : 0 }) });
     const as = new Set();
     for (const e of w.ents) {
-      if (!(e.foe || e.prop || e.fixed) || !canStitch(w, e) || threadCount(w, e.id) || (e.tear && (w.flags.tears.includes(e.tear) || g.t !== 'tear'))) continue;
+      if (!(e.foe || e.prop || e.fixed) || !canStitch(w, e) || threadCount(w, e.id) || (this.style && g.t !== 'tear' && this.no(w, e)) || (e.tear && (w.flags.tears.includes(e.tear) || g.t !== 'tear'))) continue;
       const d = Math.hypot(e.x - p.x, e.y - p.y);
       if (d < 330 && as.size < 7) as.add(angOf(e.x + e.vx * 0.05 - p.x, e.y + e.vy * 0.05 - p.y));
     }
@@ -160,9 +160,9 @@ export class Bot {
       const rest = g.set.filter((id) => !threadCount(w, id));
       if (rest.length) o.push(this.chain(rest, dir, 0), this.chain(rest, dir, 24), this.chain(rest, dir, 44));
     } else {
-      const c = w.ents.filter((e) => (e.foe || e.prop) && !e.part && canStitch(w, e) && !threadCount(w, e.id) && Math.hypot(e.x - p.x, e.y - p.y) < (g.t === 'fight' ? 420 : 330))
+      const c = w.ents.filter((e) => (e.foe || e.prop || (g.t === 'fight' && e.fixed && !e.tear)) && !(this.style && this.no(w, e)) && !e.part && canStitch(w, e) && !threadCount(w, e.id) && Math.hypot(e.x - p.x, e.y - p.y) < (g.t === 'fight' ? 420 : 330))
         .sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y)).slice(0, 4);
-      const room = maxStitch(w) - w.thread.length;
+      const room = (this.style === 'one' ? 1 : maxStitch(w)) - w.thread.length;
       if (room > 0) for (const a of c) {
         o.push(this.chain([a.id], dir, 0), this.chain([a.id], dir, 26));
         if (room > 1) for (const b of c) if (b !== a) { o.push(this.chain([a.id, b.id], dir, p.ground && a.y < p.y - 90 ? 22 : 0)); if (room > 2) for (const d of c) if (d !== a && d !== b) o.push(this.chain([a.id, b.id, d.id], dir, 0)); }
@@ -193,6 +193,9 @@ export class Bot {
       return n++ < 6 ? { p: 1 } : { x: dir };
     } };
   }
+
+  // 1つの振り方だけで通れるかを見るための縛り：one＝1匹縫ったらすぐ引く、foes＝重りや鈴などの物を使わない
+  no(w, e) { return this.style === 'one' ? w.thread.length > 0 : this.style === 'foes' ? !e.foe : false; }
 
   // ids を順に縫って、最後に引く。頭の中の世界を見ながら押す
   chain(ids, dir, jump) {
@@ -246,6 +249,7 @@ export class Bot {
     if (!w.p.ground && dropTo(w.map, w.movers, w.p.x, w.p.y, 900) >= 900) v -= 420;
     if (g.t === 'fight') {
       const foe1 = this.foeHp(w);
+      if (w.stat.pull > s0.pull && (w.stat.dmg - s0.dmg) < foe1.max * 0.12 && w.stat.kill === s0.kill) v -= 40; // ほとんど効かない引き方は、もったいないと思う
       v += (w.stat.dmg - s0.dmg) * foe0.k + (w.stat.kill - s0.kill) * 130;
       const pl = planPull(w);
       if (pl) v += this.keen * Math.min(260, 24 * pl.n + (pl.items.length || pl.mode === 'kick' ? Math.min(1.1, pl.P / Math.max(1, foe1.max)) * 90 : 0));

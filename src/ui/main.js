@@ -26,13 +26,12 @@ const saved = () => load();
 function begin(kind) { // 始める・続き・虫干し・終わりから、の入口はここだけ
   wake(); play('clear');
   const s = saved(); const flags = kind === 'new' || kind === 'dry' ? undefined : s?.flags;
-  w = G.newWorld(map, { seed: (Date.now() % 99991) + 1, flags });
+  const seed = (Date.now() % 99991) + 1; const kinds = Object.fromEntries(map.waps.map((q) => [q.id, q.k]));
+  w = kind === 'dry' ? G.newDry({ ...(s?.flags ?? G.FLAGS0()), kinds }, seed) : G.newWorld(map, { seed, flags }); view.setMap(w.map);
   if (kind === 'new') { rec.laps = {}; lapT = 0; } else lapT = s?.lapT ?? 0;
-  if (kind === 'dry') startDry();
   if (!TEST) startRun(w, VERSION, kind === 'dry' ? 'dry' : 'story'); note('盤', `始める:${kind}:${w.seed}:糸巻き${w.flags.cp}`);
   const was = view.cam; view.reset(); view.cam = null; if (kind === 'new' && was) view.update(w, 0.016, true); opening = true; setMode('opening'); acc = 0;
 }
-function startDry() { if (G.dryWorld) G.dryWorld(w); }
 function persist() { if (w.arcade) return; save({ v: G.SAVE_VERSION, flags: w.flags, lapT }); saveRecords(rec); keepRuns(); }
 function bank() { // 記録：増えると嬉しい数だけ
   const s = w.stat; const d = w.banked ?? {}; for (const k of ['stitch', 'pull', 'kill', 'tear']) rec.sum[k] = (rec.sum[k] ?? 0) + s[k] - (d[k] ?? 0); w.banked = { ...s }; setMax(rec, 'best', s.best); setMax(rec, 'bestN', s.bestN); setMax(rec, 'bestKill', s.bestKill); if (w.arcade) setMax(rec, 'dry', w.score);
@@ -40,7 +39,7 @@ function bank() { // 記録：増えると嬉しい数だけ
 
 function tags() {
   const s = saved(); const el = document.getElementById('tags'); const c = s ? map.areas.find((a) => map.cps[s.flags.cp].x < a.x2)?.name : '';
-  el.innerHTML = `${s ? `<button class="tag" data-main data-act="go:cont">つづきから<small>${s.flags.end ? 'ぜんぶ縫いおわった布' : c}</small></button>` : ''}<button class="tag" ${s ? '' : 'data-main'} data-act="go:new">${s ? 'はじめから' : 'はじめる'}</button>${G.dryWorld && s?.flags.bosses.length ? '<button class="tag" data-act="go:dry">虫干し<small>3分で点を競う</small></button>' : ''}<button class="tag" data-act="book">遊び方</button><button class="tag" data-act="settings">設定</button>`;
+  el.innerHTML = `${s ? `<button class="tag" data-main data-act="go:cont">つづきから<small>${s.flags.end ? 'ぜんぶ縫いおわった布' : c}</small></button>` : ''}<button class="tag" ${s ? '' : 'data-main'} data-act="go:new">${s ? 'はじめから' : 'はじめる'}</button>${s?.flags.bosses.length ? '<button class="tag" data-act="go:dry">虫干し<small>3分で点を競う</small></button>' : ''}<button class="tag" data-act="book">遊び方</button><button class="tag" data-act="settings">設定</button>`;
 }
 let armed = -1e9;
 function act(a) {
@@ -61,7 +60,7 @@ function openPause() {
 const comma = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ',');
 const clock = (t) => `${Math.floor(t / 60)}分${String(Math.floor(t % 60)).padStart(2, '0')}秒`;
 function stats() { bank(); const m = rec.max; const lap = map.areas.map((a) => (rec.laps[a.id] ? `<span>${a.name}</span><b>${clock(rec.laps[a.id])}</b>` : '')).join(''); return `<div class="stat"><span>いちばん大きい一引き</span><b>${comma(m.best ?? 0)}</b><span>いちばん多く通した一引き</span><b>${m.bestN ?? 0} 針</b><span>一引きで倒した数</span><b>${m.bestKill ?? 0}</b><span>縫った数</span><b>${comma(rec.sum.stitch ?? 0)}</b><span>とじた破れ目</span><b>${rec.sum.tear ?? 0}</b>${m.dry ? `<span>虫干しの点</span><b>${comma(m.dry)}</b>` : ''}<span>ワッペン</span><b>${w.flags.waps.length} / ${map.waps.length}</b>${lap}</div>`; }
-function toTitle() { persist(); w = G.newWorld(map, { seed: 7 }); view.reset(); hoop = 0; opening = false; paused = false; pad.enabled = true; setMode('title'); tags(); }
+function toTitle() { persist(); w = G.newWorld(map, { seed: 7 }); view.setMap(map); view.reset(); hoop = 0; opening = false; paused = false; pad.enabled = true; setMode('title'); tags(); }
 
 function openSettings(onClose) {
   openDialog({ title: '設定', kind: 'settings', onClose, body: (el) => {
@@ -137,6 +136,7 @@ scene('walk', '歩き始め', () => { at(700, -20); run(60, () => ({ x: 1 })); }
 scene('book', '遊び方と布見本', () => { at(700, -20); return () => act('book'); });
 scene('settings', '設定', () => { at(700, -20); return () => act('settings'); });
 scene('pause', 'ひとやすみ', () => { at(700, -20); rec.max = { best: 999999, bestN: 12, bestKill: 24, dry: 9999999 }; rec.sum = { stitch: 99999, tear: 999 }; return () => act('menu'); });
+scene('dry', '虫干し', () => { w = G.newDry({ ...G.FLAGS0(), bosses: ['a', 'b'], waps: [], kinds: {} }, 5); view.setMap(w.map); view.reset(); view.update(w, 1 / 60); setMode('play'); w.god = true; w.score = 1234567; run(900, (i) => ({ x: Math.sin(i / 90) })); w.god = false; });
 map.areas.forEach((a, i) => { map.cps.forEach((c, j) => { if (c.x >= a.x1 && c.x < a.x2) scene(`cp${j}`, `${a.name}の糸巻き${j}`, () => { at(c.x, c.y); run(90); }); }); if (i < 0) at(0, 0); });
 map.arenas.forEach((a) => scene(`fight-${a.id}`, `囲いの戦い ${a.id}`, () => { at(a.x1 + 200, a.floor - 10, { flags: { ...G.FLAGS0(), arenas: map.arenas.filter((q) => q.x1 < a.x1).map((q) => q.id), bosses: map.arenas.filter((q) => q.x1 < a.x1 && q.boss).map((q) => q.boss) } }); w.god = true; run(420, () => ({ x: w.p.x < (a.x1 + a.x2) / 2 - 150 ? 1 : 0 })); w.god = false; }));
 

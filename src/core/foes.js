@@ -37,7 +37,7 @@ const drift = (e, tx, ty, v, a) => {
 export function stepFoe(w, e) {
   const p = w.p;
   e.t++;
-  if (e.fixed) return;
+  if (e.fixed) { if (e.k === 'pulley') { const a = (w.t + e.ph) / e.per * Math.PI * 2; e.x = e.hx + Math.sin(a) * e.dx; e.y = e.hy + Math.sin(a) * e.dy; } return; } // 滑車：線の上を行き来する
   if (e.gone > 0) { e.gone--; if (e.gone === 0) { e.x = e.hx; e.y = e.hy; e.stun = 0; ev(w, 'born', { x: e.x, y: e.y, r: e.r }); } return; }
   if (e.pulled) return;
   if (e.prop) { // つるした物：糸でゆれる

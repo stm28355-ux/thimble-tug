@@ -14,7 +14,7 @@ export function a4(k, x0) {
   k.foe('dust', 2400, -1455, { range: 40 }).foe('dust', 2690, -1455, { range: 40 });
   k.sign('hedge', 3080, -1660).sign('popo', 3500, -1660);
   k.foe('hedge', 3300, -1450, { range: 60 }).foe('dust', 3200, -1455).foe('dust', 3420, -1445).put('popo', 3480, -1500 - 130).put('weight', 3720, -1660).foe('beetle', 3780, -1450, { range: 60 }).foe('moth', 3600, -1650);
-  k.put('popo', 4420, -1670).put('popo', 5000, -1670).put('weight', 4710, -1690);
+  k.put('popo', 4420, -1670).put('popo', 5000, -1670).put('button', 4710, -1690);
   k.arena('f5', 4100, 5320, -1460, [
     [['hedge', 4900, -1460], ['dust', 4400, -1460], ['dust', 4560, -1460], ['dust', 5060, -1460]],
     [['hedge', 4400, -1460], ['beetle', 5000, -1460], ['moth', 4500, -1690], ['moth', 4900, -1690]],

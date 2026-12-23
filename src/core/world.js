@@ -4,6 +4,7 @@ import { K, LV } from './kinds.js';
 import { readInput, stepPlayer, fallOut, hurtPlayer } from './player.js';
 import { stepPull, ev, byId, cutThread, maxStitch } from './thread.js';
 import { stepFoe } from './foes.js';
+import { stepDry } from './dry.js';
 import { stepBoss, bossStart, closePre } from './boss.js';
 
 export const IDLE = Object.freeze({ x: 0, y: 0, a: -1, j: 0, d: 0, p: 0 });
@@ -15,7 +16,7 @@ export function makeEnt(w, s) {
   return { id: s.id ?? `n${++w.nid}`, k: s.k, x: s.x, y: s.y, hx: s.x, hy: s.y, vx: 0, vy: 0, r: k.r, w: k.w, hp, mhp: hp,
     foe: k.foe || 0, prop: k.prop || 0, fixed: k.fixed || 0, boss: k.boss || 0, part: k.part || 0, shot: k.shot || 0, fly: k.fly || 0,
     lv: s.lv || 0, t: s.t ?? 0, st: 0, stT: 0, dir: s.dir ?? -1, range: s.range ?? 160, stun: 0, gone: 0, flash: 0, sway: 0,
-    pulled: false, dead: false, ground: false, tear: s.tear, wave: s.wave, owner: s.owner, n: s.n ?? 0 };
+    pulled: false, dead: false, ground: false, tear: s.tear, wave: s.wave, owner: s.owner, n: s.n ?? 0, ...(s.k === 'pulley' ? { dx: s.dx ?? 200, dy: s.dy ?? 0, per: s.per ?? 420, ph: s.ph ?? 0 } : {}) };
 }
 
 export const FLAGS0 = () => ({ tears: [], arenas: [], waps: [], cp: 0, bosses: [], end: false });
@@ -51,7 +52,7 @@ export function spawnAll(w) {
 
 // 世界を写す（ボットが先を試すため）。地図は写さず、動く物だけ
 export function cloneWorld(w, R = 1500) {
-  const o = { ...w, ev: [], quiet: true };
+  const o = { ...w, ev: [], quiet: true, log: null };
   o.flags = { ...w.flags, tears: w.flags.tears.slice(), arenas: w.flags.arenas.slice(), waps: w.flags.waps.slice(), bosses: w.flags.bosses.slice() };
   o.thread = w.thread.slice();
   o.p = { ...w.p, dash: w.p.dash && { ...w.p.dash }, reel: w.p.reel && { ...w.p.reel } };
@@ -63,6 +64,7 @@ export function cloneWorld(w, R = 1500) {
   o.stat = { ...w.stat };
   o.arena = w.arena && { ...w.arena };
   o.up = w.up;
+  if (w.arcade) o.arcade = { ...w.arcade, left: 0 };
   return o;
 }
 
@@ -72,6 +74,7 @@ export function tick(w, inp) {
   readInput(w, inp);
   let goal = 1;
   if (w.stop > 0) { w.stop--; w.rate = 0; return; }
+  if (w.arcade) stepDry(w);
   if (w.p.aim > 0) goal = F.aimRate;
   else if (w.slowT > 0) { w.slowT--; goal = w.slowR; }
   w.rate = goal < w.rate ? goal : Math.min(goal, w.rate + 0.12);
@@ -134,6 +137,7 @@ function stepMovers(w) {
       const k = m.k * m.k * (3 - 2 * m.k);
       m.ox = d.from[0] + (d.to[0] - d.from[0]) * k; m.oy = d.from[1] + (d.to[1] - d.from[1]) * k;
     }
+    if (d.kind === 'patch') m.off = m.k === 0; // 開いた破れ目の布は、しまっておく
     m.vx = m.ox - ox; m.vy = m.oy - oy;
   }
 }
