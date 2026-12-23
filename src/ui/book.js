@@ -15,8 +15,8 @@ const show = (k) => { const r = K[k].r; const c = document.createElement('canvas
 
 export function openBook(dev, onClose) {
   openDialog({ title: '遊び方と布見本', kind: 'book', onClose, body: (el) => {
-    el.innerHTML = `<div class="book" data-how></div><div class="keys"><b></b><b>マウス</b><b>キーボードだけ</b><b>コントローラー</b>
-      <b>歩く</b><span>A・D</span><span>← →</span><span>スティック</span><b>跳ぶ</b><span>Space</span><span>Z・Space</span><span>A</span><b>針で飛ぶ</b><span>左クリック（押す間は狙う）</span><span>X（矢印で向き）</span><span>X・R2</span><b>引く</b><span>右クリック</span><span>C</span><span>B・L2</span></div>
+    el.innerHTML = `<div class="book" data-how></div>${dev === 'touch' ? '<div class="keys one"><b>歩く</b><span>左側をなぞる</span><b>跳ぶ</b><span>右側を短く押す（長く押すと高い）</span><b>針で飛ぶ</b><span>右側を引っぱって、離す</span><b>引く</b><span>右下の糸玉を押す</span></div><!--' : ''}<div class="keys"><b></b><b>マウス</b><b>キーボードだけ</b><b>コントローラー</b>
+      <b>歩く</b><span>A・D</span><span>← →</span><span>スティック</span><b>跳ぶ</b><span>Space</span><span>Z・Space</span><span>A</span><b>針で飛ぶ</b><span>左クリック（押す間は狙う）</span><span>X（矢印で向き）</span><span>X・R2</span><b>引く</b><span>右クリック</span><span>C</span><span>B・L2</span></div>${dev === 'touch' ? '-->' : ''}
       <h3>引いた威力 ＝ 針の数 × 重さの合計</h3><p style="font-size:15px;margin:0 0 6px">引くと、軽い物がいちばん重い物へ飛ぶ。飛んでいく途中で触れた敵も巻き込む。3匹まとめて倒すと、綿が1つ戻る。</p>
       <h3>敵</h3><div class="book" data-b="foe"></div><h3>物</h3><div class="book" data-b="prop"></div><h3>大きな敵</h3><div class="book" data-b="boss"></div><h3>ワッペン</h3><div class="book" data-b="wap"></div>`;
     for (const id of ['dash', 'stitch', 'pull', 'lace']) { const a = signArt(id, dev); const c = document.createElement('canvas'); c.width = a.width; c.height = a.height; c.getContext('2d').drawImage(a, 0, 0); c.style.cssText = 'width:215px;height:203px;justify-self:center'; el.querySelector('[data-how]').append(c); }

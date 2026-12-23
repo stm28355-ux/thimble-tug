@@ -59,7 +59,7 @@ function openPause() {
 }
 const comma = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ',');
 const clock = (t) => `${Math.floor(t / 60)}分${String(Math.floor(t % 60)).padStart(2, '0')}秒`;
-function stats() { bank(); const m = rec.max; const lap = map.areas.map((a) => (rec.laps[a.id] ? `<span>${a.name}</span><b>${clock(rec.laps[a.id])}</b>` : '')).join(''); return `<div class="stat"><span>いちばん大きい一引き</span><b>${comma(m.best ?? 0)}</b><span>いちばん多く通した一引き</span><b>${m.bestN ?? 0} 針</b><span>一引きで倒した数</span><b>${m.bestKill ?? 0}</b><span>縫った数</span><b>${comma(rec.sum.stitch ?? 0)}</b><span>とじた破れ目</span><b>${rec.sum.tear ?? 0}</b>${m.dry ? `<span>虫干しの点</span><b>${comma(m.dry)}</b>` : ''}<span>ワッペン</span><b>${w.flags.waps.length} / ${map.waps.length}</b>${lap}</div>`; }
+function stats() { bank(); const m = rec.max; const lap = map.areas.map((a) => (rec.laps[a.id] ? `<span>${a.name}</span><b>${clock(rec.laps[a.id])}</b>` : '')).join(''); return `<div class="stat"><span>いちばん大きい一引き</span><b>${comma(m.best ?? 0)}</b><span>いちばん多い針目</span><b>${m.bestN ?? 0} 針</b><span>一引きで倒した数</span><b>${m.bestKill ?? 0}</b><span>縫った数</span><b>${comma(rec.sum.stitch ?? 0)}</b><span>とじた破れ目</span><b>${rec.sum.tear ?? 0}</b>${m.dry ? `<span>虫干しの点</span><b>${comma(m.dry)}</b>` : ''}<span>ワッペン</span><b>${w.flags.waps.length} / ${map.waps.length}</b>${lap}</div>`; }
 function toTitle() { persist(); w = G.newWorld(map, { seed: 7 }); view.setMap(map); view.reset(); hoop = 0; opening = false; paused = false; pad.enabled = true; setMode('title'); tags(); }
 
 function openSettings(onClose) {

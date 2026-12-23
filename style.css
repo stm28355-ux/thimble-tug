@@ -42,6 +42,7 @@ body:not([data-screen="title"]) #tags { display: none; }
 .keys > * { background: #f7eeda; padding: 7px 9px; }
 .keys > b { background: #ead9b6; }
 /* 布見本帳 */
+.keys.one { grid-template-columns: auto 1fr; }
 .book { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 12px; }
 .sw { display: grid; grid-template-columns: 78px 1fr; gap: 10px; background: #f7eeda; padding: 8px; min-height: 96px; }
 .sw canvas { width: 78px; height: 78px; }
@@ -52,5 +53,6 @@ body:not([data-screen="title"]) #tags { display: none; }
 .stat { display: grid; grid-template-columns: 1fr auto; font-size: 17px; }
 .stat > * { padding: 5px 2px; border-bottom: 1px dashed #c9b79a; }
 .stat b { font-size: 20px; }
-@media (max-width: 560px) { .row { grid-template-columns: 1fr; padding: 6px 0; } .dlg { padding: 26px 18px 18px; } .keys { font-size: 13px; } .tag { min-width: 170px; } }
+@media (max-width: 560px) { .row { grid-template-columns: 1fr; padding: 6px 0; } .dlg { padding: 26px 18px 18px; } .keys { font-size: 13px; } .tag { min-width: 170px; } .book[data-how] { grid-template-columns: 1fr 1fr; gap: 4px; } .book[data-how] canvas { width: 100% !important; height: auto !important; } }
+@media (max-height: 460px) { .dlg { padding: 18px 22px 12px; } .stat { font-size: 14px; } .stat > * { padding: 1px 2px; } .stat b { font-size: 15px; } .row { padding: 3px 0; } .dlg h2 { margin-bottom: 4px; } }
 @media (max-height: 480px) { .tag { padding: 6px 36px 6px 18px; font-size: 16px; } .tag[data-main] { font-size: 19px; } #tags { gap: 7px; bottom: 3vh; } .tag small { display: none; } }

@@ -2,7 +2,7 @@
 import { F } from '../core/feel.js';
 const down = new Set(); let mouse = { x: 0, y: 0, l: false, r: false, used: false };
 const tap = { j: 0, d: 0, p: 0 }; // 1コマより短い押しを落とさない
-export const state = { device: 'mouse', now: false, enabled: true };
+export const state = { device: globalThis.matchMedia?.('(hover: none) and (pointer: coarse)').matches ? 'touch' : 'mouse', now: false, enabled: true };
 const JUMP = ['Space', 'KeyW', 'KeyZ']; const DASH = ['KeyX', 'KeyJ', 'ShiftLeft', 'ShiftRight']; const PULL = ['KeyC', 'KeyK', 'KeyE'];
 const on = (l) => l.some((k) => down.has(k));
 export const listeners = { any: null };

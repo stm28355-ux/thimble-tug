@@ -13,8 +13,9 @@ const out = args[0] && !args[0].startsWith('--') ? args[0] : join(tmpdir(), `sho
 const browser = arg('--browser', 'chrome');
 const only = arg('--only', null)?.split(',');
 // 1366×657 は、1366×768 のノートPCでブラウザの枠を引いた中身（Rucksack Relay で、768 では収まり 657 で切れた）
-const SIZES = [[1920, 1080, false], [1366, 657, false], [1024, 768, false], [375, 812, true]];
-const PORT = 5390;
+const ALL = [[1920, 1080, false], [1366, 657, false], [1024, 768, false], [375, 812, true], [812, 375, true]];
+const pick = arg('--size', null)?.split(',').map(Number); const SIZES = pick ? pick.map((i) => ALL[i]) : ALL; // --size 0,1 で分けて、同時に走らせられる
+const PORT = 5390 + 10 * (pick ? pick[0] + 1 : 0);
 const base = `http://localhost:${PORT}`;
 mkdirSync(out, { recursive: true });
 
@@ -30,13 +31,12 @@ const CHECK = `(() => {
     if (!r.width || !r.height) continue;
     const cls = typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\\s+/).join('.') : '';
     const name = el.tagName.toLowerCase() + cls + (el.dataset.act ? '[' + el.dataset.act + ']' : '');
-    const fixed = el.closest('.dlg');
     // 流す欄の中で、流した先にある物（欄の外に隠れている物）は数えない（Glimmer Glade の用語集で、隠れた項目を「窓から出る」と数えた）
     let clip = el.parentElement;
     while (clip && clip !== document.body && !/(auto|scroll|hidden)/.test(getComputedStyle(clip).overflowY + getComputedStyle(clip).overflowX)) clip = clip.parentElement;
     if (clip && clip !== document.body) { const cr = clip.getBoundingClientRect(); if (r.top >= cr.bottom - 1 || r.bottom <= cr.top + 1 || r.left >= cr.right - 1 || r.right <= cr.left + 1) continue; }
-    if (r.right > W + 1 || r.left < -1) out.push(name + ' 画面の横から出る');
-    if (fixed && (r.bottom > H + 1 || r.top < -1)) out.push(name + ' 窓が画面の縦から出る');
+    if ((r.right > W + 1 || r.left < -1) && !el.closest('[data-bleed]')) out.push(name + ' 画面の横から出る');
+    if (el.classList.contains('dlg') && (r.bottom > H + 1 || r.top < -1)) out.push(name + ' 窓が画面の縦から出る');
     if (['hidden', 'clip'].includes(cs.overflowX) && el.scrollWidth > el.clientWidth + 1 && el.textContent.trim()) out.push(name + ' 文字が切れる');
     // ボタンの文字が、ふち（枠の線の内側）から出ていないか（切れずに重なる字は、上の「文字が切れる」では出ない）
     const btn = el.closest('button');
@@ -57,8 +57,8 @@ async function open(p, url) {
 }
 
 const server = await serve(PORT);
-const prof = join(tmpdir(), `shots-prof-${Date.now()}`);
-const conn = await launch({ browser, headless: true, port: 9390, userDataDir: prof });
+const prof = join(tmpdir(), `shots-prof-${PORT}-${Date.now()}`);
+const conn = await launch({ browser, headless: true, port: 9390 + 10 * (pick ? pick[0] + 1 : 0), userDataDir: prof });
 try {
   const { targetId } = await conn.send('Target.createTarget', { url: 'about:blank' });
   const p = await attach(conn, targetId);

@@ -54,6 +54,13 @@ try {
   await ev('localStorage.removeItem("thimble-tug-runs")'); await open('?test'); await ev('window.__tag = 1'); await click('.tag', 'はじめから'); await click('.tag', 'もう一度押すと'); await until('document.body.dataset.screen === "play"');
   await key('keyDown', 'KeyD'); for (let i = 0; i < 5; i++) { await tap('Space', 90); await press(1100, 250 + i * 60, 'left', 90); await sleep(260); await press(900, 300, 'right', 50); await sleep(120); } await key('keyUp', 'KeyD'); await click('#menu'); await click('.dlg button', '題名へ');
   const rr = (await ev('JSON.parse(localStorage.getItem("thimble-tug-runs") || "[]")')).at(-1); const q = replay(rr).w; ok('記録から、同じ終わりを組み立て直せる', rr.end.real === q.real && Math.abs(rr.end.x - q.p.x) < 0.01, `${JSON.stringify(rr.end)} / ${q.real},${q.p.x}`);
+  // 指：歩く・飛ぶ・引く
+  await p.send('Emulation.setDeviceMetricsOverride', { width: 812, height: 375, deviceScaleFactor: 2, mobile: true }); await p.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 }); await open('?test=start');
+  const finger = (type, id, x, y) => p.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id }] }); const poke = async (x, y) => { await finger('touchStart', 1, x, y); await sleep(50); await finger('touchEnd', 1); await sleep(150); };
+  await poke(...(await at('.tag', '遊び方'))); ok('指で遊び方が開き、指の押し方が出る', (await ev('document.querySelector(".dlg")?.innerText ?? ""')).includes('糸玉')); await poke(...(await at('.dlg [data-act=close]'))); await poke(...(await at('.tag', 'はじめる'))); await until('document.body.dataset.screen === "play"'); await sleep(300);
+  const tx = await W('w.p.x'); await finger('touchStart', 1, 120, 250); await finger('touchMove', 1, 180, 250); await sleep(700); await finger('touchEnd', 1); ok('左をなぞって歩く', (await W('w.p.x')) > tx + 100); await sleep(200);
+  const td = await W('w.stat.dash'); await finger('touchStart', 1, 560, 200); await finger('touchMove', 1, 600, 180); await finger('touchMove', 1, 640, 160); await sleep(150); await finger('touchEnd', 1); await sleep(200); ok('右を引っぱって離すと飛ぶ', (await W('w.stat.dash')) === td + 1); await sleep(600);
+  const ty = await W('w.p.y'); await finger('touchStart', 1, 560, 150); await sleep(60); await finger('touchEnd', 1); await sleep(90); ok('右を短く押すと跳ぶ', (await W('w.p.y')) < ty - 15, `${ty}→${await W('w.p.y')}`);
   ok(`エラー 0（${errors.length}）`, !errors.length); if (errors.length) console.log(errors.slice(0, 5).join('\n'));
 } finally { await conn.close(); server.close(); }
 process.exitCode = bad.length ? 1 : 0;
