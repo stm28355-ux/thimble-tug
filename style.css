@@ -1,0 +1,10 @@
+/* 見た目は入っていない（2026-12-22 に外した）。土台の配置・枠・色・書体を使い回して、3本続けて同じ見た目になったため。
+   ここにあるのは動きに要る物だけ。見た目は docs/plan.md の「画面の顔」を決めてから、ゲームごとに一から書く。
+   前のゲームの style.css を写さない。 */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+#app { user-select: none; -webkit-user-select: none; } /* ドラッグで文字を選ばせない（手順27） */
+img { -webkit-user-drag: none; }
+.dlg-back { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; }
+.dlg { background: Canvas; max-width: 95vw; max-height: 90vh; overflow: auto; } /* 透けない・画面から出ない */
