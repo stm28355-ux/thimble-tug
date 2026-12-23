@@ -44,4 +44,4 @@ export function closeDialog(reason = 'close') {
 
 export const dialogOpen = () => !!current;
 
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && current) closeDialog('esc'); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && current) { e.stopPropagation(); closeDialog('esc'); } }); // 止めないと、同じ Esc で「ひとやすみ」がまた開く

@@ -20,11 +20,11 @@ export function dryMap() {
   return made = k.done();
 }
 
-export function newDry(flags, seed) { // いま持っているワッペンと針目のまま挑む
+export function newDry(flags, seed, upIs = null) { // いま持っているワッペンと針目のまま挑む
   const map = dryMap(); const up = {};
   for (const id of flags?.waps ?? []) { const q = flags.kinds?.[id]; if (q) up[q] = (up[q] || 0) + 1; }
   up.thread = (flags?.bosses ?? []).length;
-  const w = newWorld(map, { seed, flags: FLAGS0(), up });
+  const w = newWorld(map, { seed, flags: FLAGS0(), up: upIs ?? up });
   w.arcade = { left: DRY.sec * 120, at: map.cps[0], wait: 60, rush: 0 };
   return w;
 }

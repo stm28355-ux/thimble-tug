@@ -33,8 +33,7 @@ export function a5(k, x0) {
   k.isle(6500, -2560, 130);
   k.wap('w9', 'cotton', 6565, -2610);
   k.ground([[7300, -2440, 1], [7700, -2440], [8230, -2440, 1]], { bottom: -1100 });
-  k.cp(7420, -2440);
-  k.foe('hedge', 7600, -2440, { range: 50 }).foe('dust', 7520, -2440).foe('snip', 7560, -2650);
+  k.foe('hedge', 7500, -2440, { range: 40 }).foe('dust', 7420, -2440).foe('snip', 7480, -2650);
   k.cp(7730, -2440);
   k.sign('last', 7730, -2660);
   const y = -2440;

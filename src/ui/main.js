@@ -24,15 +24,15 @@ setDialogFace(({ title }) => `<h2><span>${title}</span><button class="x" data-ac
 const setMode = (m) => { mode = m; document.body.dataset.screen = m; };
 const saved = () => load();
 function begin(kind) { // 始める・続き・虫干し・終わりから、の入口はここだけ
-  wake(); play('clear');
+  wake(); play('clear'); paused = false; pad.enabled = true; endT = 0;
   const s = saved(); const flags = kind === 'new' || kind === 'dry' ? undefined : s?.flags;
   const seed = (Date.now() % 99991) + 1; const kinds = Object.fromEntries(map.waps.map((q) => [q.id, q.k]));
   w = kind === 'dry' ? G.newDry({ ...(s?.flags ?? G.FLAGS0()), kinds }, seed) : G.newWorld(map, { seed, flags }); view.setMap(w.map);
   if (kind === 'new') { rec.laps = {}; lapT = 0; } else lapT = s?.lapT ?? 0;
-  if (!TEST) startRun(w, VERSION, kind === 'dry' ? 'dry' : 'story'); note('盤', `始める:${kind}:${w.seed}:糸巻き${w.flags.cp}`);
+  if (!TEST || window.__keep) startRun(w, VERSION, kind === 'dry' ? 'dry' : 'story'); note('盤', `始める:${kind}:${w.seed}:糸巻き${w.flags.cp}`);
   const was = view.cam; view.reset(); view.cam = null; if (kind === 'new' && was) view.update(w, 0.016, true); opening = true; setMode('opening'); acc = 0;
 }
-function persist() { if (w.arcade) return; save({ v: G.SAVE_VERSION, flags: w.flags, lapT }); saveRecords(rec); keepRuns(); }
+function persist() { if (w.arcade) { keepRuns(w); return; } save({ v: G.SAVE_VERSION, flags: w.flags, lapT }); saveRecords(rec); keepRuns(w); }
 function bank() { // 記録：増えると嬉しい数だけ
   const s = w.stat; const d = w.banked ?? {}; for (const k of ['stitch', 'pull', 'kill', 'tear']) rec.sum[k] = (rec.sum[k] ?? 0) + s[k] - (d[k] ?? 0); w.banked = { ...s }; setMax(rec, 'best', s.best); setMax(rec, 'bestN', s.bestN); setMax(rec, 'bestKill', s.bestKill); if (w.arcade) setMax(rec, 'dry', w.score);
 }
@@ -48,7 +48,7 @@ function act(a) {
   if (a === 'book') openBook(pad.device, back); else if (a === 'settings') openSettings(back); else if (a === 'menu') openPause();
   play('menu'); pad.enabled = false; paused = true;
 }
-const back = () => { if (mode === 'play' && w.flags.end !== 'show') { paused = false; } pad.enabled = true; if (mode === 'title') tags(); };
+const back = () => { paused = false; pad.enabled = true; if (mode === 'title') tags(); };
 document.addEventListener('click', (e) => { const el = e.target.closest('[data-act]'); if (!el || el.disabled || el.closest('.dlg') || el.dataset.act === 'close') return; wake(); act(el.dataset.act); el.blur?.(); });
 
 function openPause() {
@@ -70,7 +70,7 @@ function openSettings(onClose) {
     const put = () => { setAudio(settings); pad.now = settings.now; view.shakeOn = settings.shake; saveSettings(settings); };
     for (const i of el.querySelectorAll('input')) i.addEventListener('input', () => { settings[i.dataset.k] = i.type === 'range' ? Number(i.value) : i.checked; put(); if (i.type === 'range') play('stitch', 2); });
     for (const b of el.querySelectorAll('[data-now]')) b.addEventListener('click', () => { settings.now = b.dataset.now === '1'; for (const q of el.querySelectorAll('[data-now]')) q.setAttribute('aria-pressed', q === b); put(); });
-    el.querySelector('[data-act=playlog]').addEventListener('click', () => { keepRuns(); exportPlaylog(); });
+    el.querySelector('[data-act=playlog]').addEventListener('click', () => { keepRuns(mode === 'title' ? null : w); exportPlaylog(); });
   } });
 }
 function openEnd() {
