@@ -127,7 +127,7 @@ function stepMovers(w) {
       const q = d.press; const t = (w.t + (d.ph || 0)) % q.per;
       let k = 0;
       if (t < q.wait) k = 0; else if (t < q.wait + q.fall) k = ((t - q.wait) / q.fall) ** 2; else if (t < q.wait + q.fall + q.stay) k = 1; else k = Math.max(0, 1 - (t - q.wait - q.fall - q.stay) / q.rise);
-      m.shake = t > q.wait - 50 && t < q.wait;
+      m.shake = t > q.wait - 66 && t < q.wait;
       if (t === q.wait + q.fall && Math.abs(w.p.x - (d.box[0] + d.box[2]) / 2) < 900) ev(w, 'press', { x: (d.box[0] + d.box[2]) / 2 + m.ox, y: d.box[3] + d.to[1] });
       m.ox = d.from[0] + (d.to[0] - d.from[0]) * k; m.oy = d.from[1] + (d.to[1] - d.from[1]) * k;
     } else if (d.crumble) { // 乗ると切れて落ち、しばらくして戻る

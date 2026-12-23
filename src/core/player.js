@@ -159,7 +159,7 @@ function moveBody(w) {
   const vy0 = p.vy;
   if (p.on != null) { const m = w.movers[p.on]; if (m && !m.off && was) { p.x += m.vx; p.y += m.vy; } }
   p.x += p.vx * DT; p.y += p.vy * DT;
-  const yb = p.y;
+  const yb = p.y; const xb = p.x;
   if (was) p.y += 7;
   OUT.land = 0;
   resolve(w.map, w.movers, p, OUT);
@@ -198,7 +198,13 @@ function moveBody(w) {
     }
   }
   // 挟まれた
-  if (OUT.ceil && OUT.ground) { if (hurtPlayer(w, p.x, 'crush')) fallBack(w); }
+  if (OUT.ceil && OUT.ground) {
+    for (const m of w.movers) { // はじに少し入っただけなら、外へ押し出す（痛くない）
+      if (!m.def.press) continue; const l = m.def.box[0] + m.ox; const r = m.def.box[2] + m.ox;
+      if (xb > l - p.r - 4 && xb < l + 20) { p.x = l - p.r - 1; p.vx = Math.min(p.vx, -120); return; } if (xb < r + p.r + 4 && xb > r - 20) { p.x = r + p.r + 1; p.vx = Math.max(p.vx, 120); return; }
+    }
+    if (hurtPlayer(w, p.x, 'crush')) fallBack(w);
+  }
 }
 function fallBack(w) { const p = w.p; if (!p.dead) { p.x = p.sx; p.y = p.sy - 2; p.vx = 0; p.vy = 0; } }
 

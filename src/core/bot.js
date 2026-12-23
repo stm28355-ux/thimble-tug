@@ -101,7 +101,7 @@ export class Bot {
     const p = w.p;
     if (w.arena || w.arcade) return { t: 'fight', x: p.x, y: p.y };
     for (const g of this.goals) {
-      if (g.t === 'tear' && w.flags.tears.includes(g.q.id)) continue;
+      if (g.t === 'tear' && (w.flags.tears.includes(g.q.id) || (g.q.kind === 'bridge' && !w.thread.length && p.x > g.q.x + g.q.w / 2 + 40) || (g.q.kind === 'bridge' && p.x > g.q.x + g.q.w / 2 + 120))) continue; // 閉じずに渡りきったら、戻らない
       if (g.t === 'arena' && w.flags.arenas.includes(g.q.id)) continue;
       if (g.t === 'cp' && w.flags.cp >= g.i) continue;
       if (g.t === 'stop' && (this.passed ??= new Set()).has(g.id)) continue;
