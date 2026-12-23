@@ -65,8 +65,9 @@ function drawArea(g, id, camx, camy, w, h, time) {
   const sx = w * 0.76 - camx * 0.008 % 200; const sy = 120 - camy * 0.02;
   g.save(); g.translate(sx, sy); g.rotate(time * 0.03);
   for (let i = 0; i < 18; i++) { g.rotate((Math.PI * 2) / 18); g.strokeStyle = t.sun; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(i % 2 ? 62 : 58, 0); g.lineTo(i % 2 ? 78 : 92, 0); g.stroke(); }
-  g.restore(); button(g, sx, sy, 46, t.sun, { thread: '#fff8ea', rot: time * 0.03 });
+  g.restore();
   cloudSet().forEach((c, i) => { for (let k = 0; k < 2; k++) { const x = ((((i * 460 + k * 1300 - camx * (0.05 + i * 0.02) + time * (5 + i * 2)) % 2600) + 2600) % 2600) - 280; g.drawImage(c, x, 50 + i * 74 - camy * 0.04 + k * 30); } });
+  button(g, sx, sy, 46, t.sun, { thread: dark(t.sun, 0.5), rot: time * 0.03 }); // 雲より手前に。半分隠れると、穴が目に見える（物に顔は付けない）
   [0.12, 0.25, 0.42].forEach((p, n) => {
     const c = hills(id, n); const ox = ((-camx * p) % W + W) % W; const y = h - H + [60, 90, 150][n] - camy * p * 0.42;
     for (let x = ox - W; x < w; x += W) g.drawImage(c, Math.round(x), y);

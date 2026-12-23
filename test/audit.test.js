@@ -27,5 +27,6 @@ test('糸巻きは右へ順に並び、敵や穴の上に置いていない', ()
   map.cps.forEach((c, i) => { if (i) assert.ok(c.x > map.cps[i - 1].x); for (const s of map.spawns) if (K[s.k].foe) assert.ok(Math.hypot(s.x - c.x, s.y - c.y) > 200, `糸巻き${i} のそばに ${s.k}`); });
 });
 test('画面に、開発の言葉や、かっこの説明を出さない', () => {
+  assert.ok(!/[ぁ-ん一-龠]（[^）]*）/.test(book.replace(/\/\/.*/g, '')), '見本帳に、かっこの説明');
   for (const [f, t] of [['book', book], ['signs', signs], ['main', read('src/ui/main.js').split('// ---- 確かめの場面')[0]]]) for (const m of t.matchAll(/'([^'\n]*[ぁ-ん][^'\n]*)'/g)) assert.doesNotMatch(m[1], /ボット|テスト|開発|（.*）/, `${f}: ${m[1]}`);
 });

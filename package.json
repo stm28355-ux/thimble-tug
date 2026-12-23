@@ -1,9 +1,9 @@
 {
   "name": "thimble-tug",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Thimble Tug",
+  "description": "針と糸の2Dアクション。縫って引くと、軽い物が重い物へ飛ぶ",
   "scripts": {
     "test": "node --test \"test/*.test.js\"",
     "serve": "node tools/serve.mjs 5300",

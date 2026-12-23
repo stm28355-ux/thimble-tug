@@ -112,12 +112,14 @@ function simulate(dt) { // 本当の時間を1/120秒ずつ
     if (e.k === 'clear' && e.boss) { const a = map.areas.find((q) => w.p.x < q.x2); rec.laps[a.id] = Math.min(rec.laps[a.id] ?? 1e9, Math.round(lapT)); lapT = 0; bank(); saveRecords(rec); } if (e.k === 'clear' && e.last) endT = 4; if (e.k === 'timeup') endT = 1.4; }
 }
 
+let heavy = 0; // 描くのが重いパソコンでは、絵の細かさを少しずつ下げる
+function watchSpeed(ms) { if (ms > 200) return; heavy = ms > 24 ? heavy + 1 : Math.max(0, heavy - 0.5); if (heavy > 100 && (view.q ?? 1) > 0.55) { view.q = (view.q ?? 1) * 0.8; heavy = 0; view.resize(); } }
 function frame(ms) {
   const dt = Math.min(0.1, ms / 1000);
   if (window.__manual) return; if (window.__freeze) { view.draw(w, { ...G.IDLE, ...window.__hold }); return; }
   const run = !paused && !dialogOpen() && (mode === 'play' || mode === 'opening');
   if (mode === 'title') { readPad(0, 0); w.t++; view.update(w, dt, true); }
-  if (run) { if (mode === 'play') simulate(dt); view.events(w); view.update(w, dt); rec.playSec += dt; if (endT > 0) { endT -= dt; if (endT <= 0) openEnd(); } }
+  if (run) { if (!TEST) watchSpeed(ms); if (mode === 'play') simulate(dt); view.events(w); view.update(w, dt); rec.playSec += dt; if (endT > 0) { endT -= dt; if (endT <= 0) openEnd(); } }
   view.dev = pad.device; document.body.dataset.dev = pad.device;
   if (view.cam) { view.draw(w, inp, { hud: mode === 'play', signs: mode !== 'title' && !(mode === 'opening' && hoop < 0.5) }); if (mode !== 'play') drawHoop(dt); else touchUi(view.g); }
   musicTick(); endFrame();

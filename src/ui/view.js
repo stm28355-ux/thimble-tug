@@ -22,7 +22,7 @@ export class View {
   setMap(map) { if (this.map === map) return; this.lands ??= new Map([[this.map, this.land]]); this.map = map; this.land = this.lands.get(map) ?? new Land(map); this.lands.set(map, this.land); this.land.setScale(this.base * this.dpr); }
   reset() { this.hero = new Hero(); this.fx = new Fx(); this.cam = null; this.zoom = 1; this.time = 0; this.area = null; this.banner = null; this.slow = 0; this.wapT = null; this.hpT = 0; this.bossHp = 0; }
   resize() {
-    const d = Math.min(2, devicePixelRatio || 1); const w = innerWidth; const h = innerHeight; this.dpr = d; this.cv.width = Math.round(w * d); this.cv.height = Math.round(h * d);
+    const d = Math.min(2, devicePixelRatio || 1) * (this.q ?? 1); const w = innerWidth; const h = innerHeight; this.dpr = d; this.cv.width = Math.round(w * d); this.cv.height = Math.round(h * d);
     this.base = Math.min(h / 720, w / 620); if (w / h > 1.95) this.base = Math.max(this.base, w / 1500); this.land.setScale(this.base * d); this.W = w / this.base; this.H = h / this.base;
   }
   toScreen(x, y) { const s = this.base * this.zoom; return [(x - this.cam.x) * s, (y - this.cam.y) * s]; }

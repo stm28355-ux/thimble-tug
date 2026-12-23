@@ -23,12 +23,12 @@ export function leg(map, { cp, skill, seed, max, up, opt }) {
   }
   return { cp, skill, seed, done: w.flags.cp !== cp || w.flags.end, sec: w.real / 120, hurt: w.stat.hurt, fall: w.stat.fall, death: w.stat.death, x: Math.round(w.p.x), y: Math.round(w.p.y), best: w.stat.best, bestN: w.stat.bestN, stitch: w.stat.stitch, pull: w.stat.pull, by, log: w.log, count: b.count };
 }
-if (!isMainThread) { const map = theMap(); parentPort.on('message', (j) => parentPort.postMessage(leg(map, j))); } else if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (!isMainThread && workerData?.legs) { const map = theMap(); parentPort.on('message', (j) => parentPort.postMessage(leg(map, j))); } else if (isMainThread && process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2); const arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
   const map = theMap(); const jobs = []; const skills = arg('--skills', 'good,mid,low').split(','); const to = Number(arg('--to', map.cps.length - 1));
   for (let cp = Number(arg('--from', 0)); cp <= to; cp++) if (!args.includes('--fights') || map.arenas.some((r) => r.x1 > map.cps[cp].x && r.x1 < (map.cps[cp + 1]?.x ?? 1e9))) for (const skill of skills) for (let seed = 1; seed <= Number(arg('--seeds', 3)); seed++) jobs.push({ cp, skill, seed, max: Number(arg('--max', 150)), opt: arg('--style') ? { style: arg('--style') } : null });
   const out = []; const t0 = Date.now(); const n = Math.max(2, Math.min(8, cpus().length - 2)); const q = jobs.sort((a, b) => (map.arenas.some((r) => r.boss && r.x1 > map.cps[b.cp].x && r.x1 < (map.cps[b.cp + 1]?.x ?? 1e9)) ? 1 : 0) - (map.arenas.some((r) => r.boss && r.x1 > map.cps[a.cp].x && r.x1 < (map.cps[a.cp + 1]?.x ?? 1e9)) ? 1 : 0));
-  await Promise.all([...Array(n)].map(() => new Promise((res) => { const wk = new Worker(fileURLToPath(import.meta.url)); const next = () => { const j = q.shift(); if (!j) { wk.terminate(); res(); return; } wk.postMessage(j); }; wk.on('message', (r) => { out.push(r); next(); }); wk.on('error', (e) => { console.log('エラー', e.message); res(); }); next(); })));
+  await Promise.all([...Array(n)].map(() => new Promise((res) => { const wk = new Worker(fileURLToPath(import.meta.url), { workerData: { legs: 1 } }); const next = () => { const j = q.shift(); if (!j) { wk.terminate(); res(); return; } wk.postMessage(j); }; wk.on('message', (r) => { out.push(r); next(); }); wk.on('error', (e) => { console.log('エラー', e.message); res(); }); next(); })));
   const avg = (a) => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length); const f1 = (x) => x.toFixed(1);
   for (let cp = Number(arg('--from', 0)); cp <= to; cp++) {
     const a = map.areas.find((r) => map.cps[cp].x < r.x2);
