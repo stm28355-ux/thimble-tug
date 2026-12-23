@@ -24,7 +24,7 @@ export function drawEnt(g, w, e, x, y, time) {
   if (e.fixed || e.prop) return drawProp(g, w, e, x, y, time);
   const t = e.t; const tell = e.st === 1 && !e.boss;
   g.save(); g.translate(x, y);
-  if (e.born > 0) { e.born--; const s = 1 - e.born / 40; g.scale(s, s); }
+  if (e.born > 0) { const s = 1 - e.born / 40; g.scale(s, s); }
   if (tell) g.translate(Math.sin(time * 70) * 1.8, 0);
   if (e.stun > 0 || e.pulled) g.rotate(Math.sin(time * 30 + e.hx) * 0.16);
   const f = e.dir < 0 ? -1 : 1;

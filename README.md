@@ -33,6 +33,7 @@
 | `node tools/mono.mjs <legs の記録>` | 引き方と縫った相手の割合（単調さ） |
 | `node tools/monkey.mjs` | でたらめに押した後でも、詰まずに進めるか |
 | `node tools/waps.mjs` | ワッペンを全部取れるか |
+| `node tools/walk.mjs <フォルダ> 秒,秒` | ボットが遊んでいる途中の写真 |
 | `node tools/sound.mjs` | 音の大きさ |
 | `node tools/shots.mjs <フォルダ>` | 全部の場面を5つの大きさで撮り、はみ出しを測る |
 | `node tools/replay.mjs <操作の記録>` | 遊んだ人の記録から、遊びを丸ごと組み立て直して読む |

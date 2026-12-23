@@ -96,7 +96,7 @@ export function step(w) {
     if (e.dead) continue;
     e.px = e.x; e.py = e.y;
     if (!e.boss && !e.part && (Math.abs(e.x - p.x) > 1300 || Math.abs(e.y - p.y) > 1100) && !w.thread.includes(e.id)) continue;
-    if (e.flash > 0) e.flash--;
+    if (e.flash > 0) e.flash--; if (e.born > 0) e.born--;
     if (e.boss) { if (e.hitT > 0) e.hitT--; stepBoss(w, e); } else stepFoe(w, e);
   }
   if (w.t % 60 === 0) w.ents = w.ents.filter((e) => !e.dead);
