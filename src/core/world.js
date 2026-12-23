@@ -4,7 +4,7 @@ import { K, LV } from './kinds.js';
 import { readInput, stepPlayer, fallOut, hurtPlayer } from './player.js';
 import { stepPull, ev, byId, cutThread, maxStitch } from './thread.js';
 import { stepFoe } from './foes.js';
-import { stepBoss, bossStart } from './boss.js';
+import { stepBoss, bossStart, closePre } from './boss.js';
 
 export const IDLE = Object.freeze({ x: 0, y: 0, a: -1, j: 0, d: 0, p: 0 });
 export const BASE_HP = 5;
@@ -40,6 +40,7 @@ export function newWorld(map, { seed = 1, flags = FLAGS0(), up = null, at = null
     if (def.tear && w.flags.tears.includes(def.tear)) { m.k = 1; m.go = 1; m.ox = def.to[0]; m.oy = def.to[1]; }
     w.movers.push(m);
   });
+  closePre(w);
   spawnAll(w);
   return w;
 }
@@ -126,6 +127,8 @@ function stepMovers(w) {
       m.shake = t > q.wait - 50 && t < q.wait;
       if (t === q.wait + q.fall && Math.abs(w.p.x - (d.box[0] + d.box[2]) / 2) < 900) ev(w, 'press', { x: (d.box[0] + d.box[2]) / 2 + m.ox, y: d.box[3] + d.to[1] });
       m.ox = d.from[0] + (d.to[0] - d.from[0]) * k; m.oy = d.from[1] + (d.to[1] - d.from[1]) * k;
+    } else if (d.crumble) { // 乗ると切れて落ち、しばらくして戻る
+      if (m.ct > 0) { m.ct++; m.shake = m.ct < 62; if (m.ct >= 62) m.oy = Math.min(900, ((m.ct - 62) ** 2) * 0.09); if (m.ct === 62) ev(w, 'tear', { x: (d.box[0] + d.box[2]) / 2, y: d.box[1] }); m.off = m.ct > 110; if (m.ct > 330) { m.ct = 0; m.oy = 0; m.off = false; m.shake = false; } } else if (w.p.on === m.i && w.p.ground) m.ct = 1;
     } else if (m.go !== m.k) {
       m.k = m.go > m.k ? Math.min(m.go, m.k + 1 / (d.dur || 70)) : Math.max(m.go, m.k - 1 / (d.dur || 70));
       const k = m.k * m.k * (3 - 2 * m.k);
@@ -143,6 +146,7 @@ function respawn(w) {
   p.px = p.x; p.py = p.y;
   w.thread = []; w.pull = null;
   if (w.arena) { gates(w, w.arena.def, 0); w.arena = null; }
+  closePre(w);
   spawnAll(w);
   ev(w, 'respawn', { x: p.x, y: p.y });
 }
@@ -172,6 +176,7 @@ function stepPlaces(w) {
       if (w.flags.arenas.includes(d.id) || p.x < d.x1 + 90 || p.x > d.x2 - 90 || p.y < d.y1 || p.y > d.y2) continue;
       w.arena = { def: d, n: -1, wait: 80 };
       gates(w, d, 1);
+      for (const e of w.ents) if (e.foe && !e.dead && e.x > d.x1 - 700 && e.x < d.x2 + 700) { e.dead = true; ev(w, 'pop', { x: e.x, y: e.y, kind: e.k, r: e.r }); } // 前からいた敵は消える
       ev(w, 'arena', { id: d.id, boss: d.boss });
       break;
     }
@@ -187,6 +192,7 @@ function stepPlaces(w) {
     w.flags.bosses.push(a.def.boss);
     w.up.thread = (w.up.thread || 0) + 1;
     for (const e of w.ents) if (e.wave === a.def.id || e.shot || e.part) { if (!e.dead) { e.dead = true; ev(w, 'pop', { x: e.x, y: e.y, kind: e.k, r: e.r }); } }
+    closePre(w);
     if (a.def.last) w.flags.end = true;
   }
   ev(w, 'clear', { id: a.def.id, boss: a.def.boss, last: a.def.last });

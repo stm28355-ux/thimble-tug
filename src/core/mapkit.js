@@ -81,6 +81,9 @@ export class Kit {
     return this;
   }
 
+  // 乗ると、少しして切れて落ちる布
+  crumble(x, y, w, o = {}) { this.mover([[x, y], [x + w, y], [x + w, y + 22], [x, y + 22]], [0, 0], [0, 900], { kind: 'crumble', crumble: 1, ...o }); return this; }
+
   foe(k, x, y, o = {}) { this.spawns.push({ id: `e${++this.n}`, k, x: this.X(x), y: y - (K[k].walk ? K[k].r + 2 : 0), lv: this.lv, ...o }); return this; }
   put(k, x, y, o = {}) { return this.foe(k, x, y, o); }
   cp(x, y) { this.cps.push({ x: this.X(x), y }); return this; }
@@ -93,12 +96,12 @@ export class Kit {
   }
 
   // 破れ目の橋：両側の下から布が伸びて、まん中で縫い合わさる
-  bridge(id, x1, x2, y, eyes, { h = 46, y2 = y } = {}) {
+  bridge(id, x1, x2, y, eyes, { h = 46, y2 = y, pre = 0 } = {}) {
     const mid = (x1 + x2) / 2; const ym = (y + y2) / 2; const half = mid - x1 + 14;
     const a = this.mover([[x1 - 8, y], [mid, ym], [mid, ym + h], [x1 - 8, y + h]], [-half, 6], [0, 0], { kind: 'patch', tear: id, dur: 60 });
     const b = this.mover([[mid, ym], [x2 + 8, y2], [x2 + 8, y2 + h], [mid, ym + h]], [half, 6], [0, 0], { kind: 'patch', tear: id, dur: 60 });
     const eyelets = this.eyes(id, eyes);
-    this.tears.push({ id, eyelets, movers: [a, b], x: this.X(mid), y: ym, w: x2 - x1, kind: 'bridge' });
+    this.tears.push({ id, eyelets, movers: [a, b], x: this.X(mid), y: ym, w: x2 - x1, kind: 'bridge', pre });
     return this;
   }
 

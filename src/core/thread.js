@@ -2,12 +2,13 @@
 import { F, DT } from './feel.js';
 import { K } from './kinds.js';
 import { distToSeg } from './geom.js';
+import { bossHit } from './boss.js';
 
 export const maxStitch = (w) => F.maxStitch + (w.up.thread || 0);
 export const byId = (w, id) => w.ents.find((e) => e.id === id);
 export const threadCount = (w, id) => { let n = 0; for (const q of w.thread) if (q === id) n++; return n; };
 export const dupMax = (w, e) => (e.boss ? 1 + (K[e.k].dup || 0) : 1) + (e.foe && w.up.double ? 1 : 0);
-export const canStitch = (w, e) => !e.dead && !e.shot && !e.pulled && !(e.gone > 0) && !e.hide;
+export const canStitch = (w, e) => !e.dead && !e.shot && !e.pulled && !(e.gone > 0) && !e.hide && !(e.nosew > 0);
 
 export function ev(w, k, o) { if (!w.quiet) w.ev.push({ k, ...o }); }
 
@@ -148,6 +149,7 @@ export function hurtFoe(w, e, P, near = false) {
   if (e.part) { const b = byId(w, e.owner); return b ? hurtFoe(w, b, P, near) : false; }
   if (e.shield > 0) { ev(w, 'dmg', { x: e.x, y: e.y - e.r, P: 0 }); return false; }
   if (e.boss) { if (e.hitT > 0 && e.hitP >= P) return false; P -= e.hitT > 0 ? e.hitP : 0; e.hitP = (e.hitT > 0 ? e.hitP : 0) + P; e.hitT = 14; }
+  if (e.boss && P > 0) bossHit(w, e, P);
   w.stat.dmg += Math.min(P, e.hp);
   e.hp -= P;
   e.flash = 14;

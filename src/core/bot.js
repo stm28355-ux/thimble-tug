@@ -8,9 +8,9 @@ import { rand } from './rng.js';
 
 export const SKILL = {
   // lag・jit は 1/120秒の数、aim は度
-  good: { name: '慣れた人', lag: 20, jit: 3, aim: 3, slip: 0.02, every: 14, hold: 14 },
-  mid: { name: 'ふつうの人', lag: 28, jit: 6, aim: 7, slip: 0.07, every: 20, hold: 30 },
-  low: { name: '苦手な人', lag: 40, jit: 11, aim: 12, slip: 0.16, every: 30, hold: 55 },
+  good: { name: '慣れた人', lag: 20, jit: 3, aim: 3, slip: 0.02, miss: 0.03, every: 14, hold: 14 },
+  mid: { name: 'ふつうの人', lag: 28, jit: 6, aim: 7, slip: 0.07, miss: 0.12, every: 20, hold: 30 },
+  low: { name: '苦手な人', lag: 40, jit: 11, aim: 12, slip: 0.16, miss: 0.26, every: 30, hold: 55 },
 };
 
 const C = 32;
@@ -89,7 +89,7 @@ export class Bot {
 
   route(map) { // 左から右へ：破れ目・囲い・糸巻き・場所の終わり
     const g = [];
-    for (const t of map.tears) g.push({ x: Math.min(...t.eyelets.map((id) => map.spawns.find((s) => s.id === id).x)), t: 'tear', q: t });
+    for (const t of map.tears) if (!t.pre) g.push({ x: Math.min(...t.eyelets.map((id) => map.spawns.find((s) => s.id === id).x)), t: 'tear', q: t });
     for (const a of map.arenas) g.push({ x: a.x1 + 130, y: a.floor - 30, t: 'arena', q: a });
     map.cps.forEach((c, i) => { if (i) g.push({ x: c.x, y: c.y - 30, t: 'cp', i }); });
     for (const v of map.stops ?? []) g.push({ x: v.x, y: v.y, t: 'stop', id: v.id });
@@ -167,10 +167,31 @@ export class Bot {
         o.push(this.chain([a.id], dir, 0), this.chain([a.id], dir, 26));
         if (room > 1) for (const b of c) if (b !== a) { o.push(this.chain([a.id, b.id], dir, p.ground && a.y < p.y - 90 ? 22 : 0)); if (room > 2) for (const d of c) if (d !== a && d !== b) o.push(this.chain([a.id, b.id, d.id], dir, 0)); }
       }
-      if (g.t !== 'fight') for (const e of w.ents) if (e.k === 'button' && !threadCount(w, e.id) && Math.hypot(e.x - p.x, e.y - p.y) < 420) for (const wt of [0, 24, 44]) o.push(this.chain([e.id], dir, wt));
+      if (g.t !== 'fight') for (const e of w.ents) if (e.k === 'button' && !threadCount(w, e.id) && Math.hypot(e.x - p.x, e.y - p.y) < 420) { for (const wt of [0, 24, 44]) o.push(this.chain([e.id], dir, wt)); for (const D of [230, 430]) o.push(this.sling(e.id, dir, D)); }
+      if (g.t !== 'fight') { const hops = w.ents.filter((e) => (e.k === 'button' || (e.foe && e.fly && !e.boss)) && canStitch(w, e) && !threadCount(w, e.id) && (e.x - p.x) * dir > -40 && (e.x - p.x) * dir < 1000 && Math.abs(e.y - p.y) < 420).sort((a, b) => (a.x - b.x) * dir).slice(0, 4).map((e) => e.id); for (const n of [1, 2, 3]) if (hops.length >= n) o.push(this.hop(hops.slice(0, n), dir, 0), this.hop(hops.slice(0, n), dir, 24)); }
     }
     this.here = here;
     return o;
+  }
+
+  // 空中の物を次々にすり抜けて、向こう岸へ渡る（引かない）
+  hop(ids, dir, jump) {
+    const c = this.chain(ids, dir, jump); let n = 0; const h = this.k.hold;
+    return { n: '次々に飛ぶ', T: c.T + h + 60, reset: () => { c.reset(); n = 0; }, f: (t, w) => {
+      if (ids.some((id) => byId(w, id) && !threadCount(w, id)) && n === 0) return c.f(t, w);
+      n++; const a = dir > 0 ? 240 : 144; if (w.p.dash && n < 40) return { a, x: dir }; return n < 26 + h ? { a, d: n > 14 ? 1 : 0, x: dir } : { a, x: dir };
+    } };
+  }
+
+  // 飾りボタンに糸を通し、後ろへ離れてから引いて、遠くへ飛ぶ
+  sling(id, dir, D) {
+    const c = this.chain([id], dir, 0); let st = 0; let n = 0;
+    return { n: `離れて引く`, T: 420, reset: () => { c.reset(); st = 0; n = 0; }, f: (t, w) => {
+      const p = w.p; const e = byId(w, id); if (!e) return { x: dir };
+      if (st === 0) { if (!threadCount(w, id)) return c.f(t, w); st = 1; }
+      if (st === 1) { if (p.ground && (e.x - p.x) * dir >= D) st = 2; else return { x: -dir }; }
+      return n++ < 6 ? { p: 1 } : { x: dir };
+    } };
   }
 
   // ids を順に縫って、最後に引く。頭の中の世界を見ながら押す
@@ -194,9 +215,17 @@ export class Bot {
     } };
   }
 
+  // 頭の中の世界：ボスがいつ・何をするかは、合図が出るまで知らない。敵や飛び物を見落とすこともある
+  seen(w) {
+    for (const e of w.ents) if (e.boss && e.st === 0 && !(e.daze > 0)) e.stT = 999; else if (e.boss && e.daze > 0) e.daze = 999;
+    w.ents = w.ents.filter((e) => e.boss || e.part || e.fixed || e.prop || w.thread.includes(e.id) || e.pulled || rand(this.rng) >= this.k.miss);
+    w.seed = Math.floor(rand(this.rng) * 1e9);
+    return w;
+  }
+
   // 1つの案を頭の中で試して、点を付ける
   score(w0, opt, g, f) {
-    const w = cloneWorld(w0, 760);
+    const w = cloneWorld(w0, g.t === 'tear' ? 1300 : 900);
     const s0 = w0.stat;
     const foe0 = this.foeHp(w0);
     const T = opt.T ?? 150; opt.reset?.();
@@ -222,7 +251,7 @@ export class Bot {
       if (pl) v += this.keen * Math.min(260, 24 * pl.n + (pl.items.length || pl.mode === 'kick' ? Math.min(1.1, pl.P / Math.max(1, foe1.max)) * 90 : 0));
       // 縫う相手へ近づいておく
       let near = 1e9; for (const e of w.ents) if (e.foe && !e.dead && !e.shot && !threadCount(w, e.id)) near = Math.min(near, Math.hypot(e.x - w.p.x, e.y - w.p.y));
-      if (near < 1e8) v -= Math.max(0, near - 210) * 0.5;
+      if (near < 1e8) v -= Math.max(0, near - 210) * 0.8;
     } else {
       const d = f.at(w.p.x, w.p.y);
       v += Math.min(900, this.here - Math.min(d, 1e5));
@@ -235,7 +264,7 @@ export class Bot {
     return v;
   }
 
-  foeHp(w) { let sum = 0; let n = 0; let max = 0; for (const e of w.ents) if (e.foe && !e.part && !e.dead && Math.abs(e.x - w.p.x) < 900) { sum += e.hp; n++; max = Math.max(max, e.hp); } return { sum, n, max, k: 260 / Math.max(6, max) }; }
+  foeHp(w) { let sum = 0; let n = 0; let max = 0; for (const e of w.ents) if (e.foe && !e.part && !e.dead && Math.abs(e.x - w.p.x) < 900) { sum += e.hp; n++; max = Math.max(max, e.boss ? Math.min(e.hp, e.mhp * 0.1) : e.hp); } return { sum, n, max, k: 260 / Math.max(6, max) }; }
 
   decide(w) {
     const g = this.goal(w);
@@ -264,9 +293,9 @@ export class Bot {
     const k = this.k;
     if (!this.queue.length || (this.queue.length <= k.lag && !this.pending)) {
       // 今から lag 刻み先までは、もう決めた押し方のまま。その先を決める
-      const q = cloneWorld(w, 900);
+      const q = cloneWorld(w, 1400);
       for (const inp of this.queue) tick(q, inp);
-      const o = this.decide(q);
+      const o = this.decide(this.seen(q));
       const isDash = /飛ぶ|縫って/.test(o.n);
       const len = o.T ? Math.min(o.T, k.hold + 40 + (o.T > 200 ? 30 : 0)) : isDash ? k.hold + (o.n === '跳んで飛ぶ' ? 48 : 0) + 16 : o.n.includes('跳ぶ') ? 40 : k.every;
       const jit = Math.round((rand(this.rng) - 0.5) * 2 * k.jit);

@@ -22,9 +22,10 @@ for (let s = 1; s <= seeds; s++) {
   w.quiet = true;
   const b = new Bot(w, { skill, seed: s });
   const out = []; let last = { t: 0, ...w.stat }; let at = w.flags.cp; let lt = 0; const t0 = Date.now();
-  let stuckX = 0;
+  let ar = null;
   while (w.real < max * 120) {
     tick(w, b.input(w));
+    if (w.arena && !ar) ar = { id: w.arena.def.id, t: w.real, h: w.stat.hurt, d: w.stat.death, p: w.stat.pull }; else if (!w.arena && ar) { out.push(`   囲い ${ar.id}: ${((w.real - ar.t) / 120).toFixed(0)}秒 痛${w.stat.hurt - ar.h} 引${w.stat.pull - ar.p} ${w.stat.death > ar.d ? 'やられた' : '勝ち'}`); ar = null; }
     if (args.includes('--v') && w.real % 60 === 0) console.log((w.real / 120).toFixed(1), Math.round(w.p.x), Math.round(w.p.y), b.why, 'hp', w.p.hp, 'thr', w.thread.length, w.arena ? `arena ${w.arena.n}` : '');
     if (w.flags.cp !== at || w.flags.end) {
       out.push(`${at}→${w.flags.end ? '終' : w.flags.cp}: ${((w.real - lt) / 120).toFixed(0)}秒 痛${w.stat.hurt - last.hurt} 落${w.stat.fall - last.fall} 倒${w.stat.death - last.death}`);

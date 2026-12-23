@@ -166,6 +166,8 @@ function drawMover(g, d, t) {
     g.save(); g.shadowColor = 'rgba(40,20,30,.5)'; g.shadowBlur = 8; g.shadowOffsetY = 6; g.fillStyle = pat(g, 'steel', '#aeb4c2', '#6f7686', 128); g.beginPath(); g.roundRect(x0, y1 - 60, w, 60, [10, 10, 22, 22]); g.fill(); g.restore();
     patch(g, [[x0 + 12, y0], [x1 - 12, y0], [x1 - 12, y1 - 54], [x0 + 12, y1 - 54]], pat(g, 'felt', '#d9596a'), { edge: '#8f2f45', thread: '#fff6df' });
     for (let x = x0 + 22; x < x1 - 10; x += 26) { g.fillStyle = '#4c5160'; g.beginPath(); g.arc(x, y1 - 14, 4, 0, 7); g.fill(); }
+  } else if (d.kind === 'crumble') { // 切り取り線の入った、落ちる布
+    patch(g, [[x0, y0], [x1, y0], [x1 - 3, y1], [x0 + 3, y1]], pat(g, 'felt', '#f0e2c0'), { edge: '#8d6b3c', stitch: false, sh: 4 }); g.strokeStyle = '#d8483a'; g.lineWidth = 3; g.setLineDash([9, 7]); g.beginPath(); g.moveTo(x0 + 8, y0 + 8); g.lineTo(x1 - 8, y0 + 8); g.stroke(); g.setLineDash([]); for (const x of [x0 + 8, x1 - 8]) { g.strokeStyle = '#6d727c'; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y0 + 12); g.lineTo(x, y0 - 10); g.stroke(); g.fillStyle = '#3a2230'; g.beginPath(); g.arc(x, y0 - 11, 6, 0, 7); g.fill(); g.fillStyle = '#ef6a5a'; g.beginPath(); g.arc(x, y0 - 11, 4.2, 0, 7); g.fill(); }
   } else { // 動く床：巻いた布
     patch(g, [[x0, y0], [x1, y0], [x1 + 4, y0 + h / 2], [x1, y1], [x0, y1], [x0 - 4, y0 + h / 2]], pat(g, 'stripe', '#f0c850', '#e39a45', 48), { edge: '#8d5b1c', thread: '#fff6df', inn: 6, sw: 2.2 });
     button(g, x0 + 14, y0 + h / 2, 8, '#d9493a'); button(g, x1 - 14, y0 + h / 2, 8, '#d9493a');

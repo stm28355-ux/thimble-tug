@@ -7,7 +7,7 @@ export const K = {
   hedge: { name: '針山ハリネズミ', foe: 1, w: 3, hp: 12, r: 23, walk: 1, mult: 2 },
   snip: { name: 'はさみ鳥', foe: 1, w: 2, hp: 5, r: 19, fly: 1 },
   tape: { name: '巻尺ヘビ', foe: 1, w: 4, hp: 14, r: 24, walk: 1 },
-  ripper: { name: 'リッパー', foe: 1, w: 3, hp: 7, r: 18, fly: 1 },
+  ripper: { name: 'リッパートンボ', foe: 1, w: 3, hp: 7, r: 18, fly: 1 },
   // 物
   weight: { name: '文鎮', prop: 1, w: 12, r: 26, back: 4 },
   bell: { name: '鈴', prop: 1, w: 2, r: 20, back: 5 },
@@ -16,11 +16,11 @@ export const K = {
   eyelet: { name: '穴かがり', fixed: 1, w: 5, r: 17 },
   shot: { name: '飛び物', shot: 1, w: 0, r: 9 },
   // ボス（動きは boss.js）
-  mothq: { name: '女王ガ', foe: 1, boss: 1, w: 9, hp: 110, r: 46, fly: 1, dup: 2 },
-  zipper: { name: 'ジッパーヘビ', foe: 1, boss: 1, w: 9, hp: 420, r: 34, fly: 1, dup: 2 },
+  mothq: { name: '女王ガ', foe: 1, boss: 1, w: 9, hp: 520, r: 46, fly: 1, dup: 2 },
+  zipper: { name: 'ジッパーヘビ', foe: 1, boss: 1, w: 9, hp: 1000, r: 34, fly: 1, dup: 2 },
   zipseg: { name: 'ジッパーの胴', foe: 1, part: 1, w: 3, r: 25, fly: 1 },
-  iron: { name: '大アイロン', foe: 1, boss: 1, w: 30, hp: 1500, r: 62, fly: 1, dup: 2 },
-  shears: { name: '裁ちばさみ', foe: 1, boss: 1, w: 24, hp: 3600, r: 48, fly: 1, dup: 2 },
+  iron: { name: 'アイロンガメ', foe: 1, boss: 1, w: 30, hp: 3000, r: 62, fly: 1, dup: 2 },
+  shears: { name: '裁ちばさみ', foe: 1, boss: 1, w: 24, hp: 4400, r: 48, fly: 1, dup: 2 },
 };
 // 場所が進むほど布が丈夫になる（体力の倍率）
 export const LV = [1, 2.2, 4.5, 8, 13];

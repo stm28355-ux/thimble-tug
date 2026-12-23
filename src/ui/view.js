@@ -3,6 +3,7 @@ import { drawBack } from './back.js';
 import { Land } from './land.js';
 import { Hero } from './hero.js';
 import { drawEnt, shadowAt } from './cast.js';
+import { bossMarks } from './bosses.js';
 import { Fx } from './fx.js';
 import { signArt } from './signs.js';
 import { xstitch, button, pat, cv, FONT, patch, ellipse, stitchLine } from './fabric.js';
@@ -63,7 +64,9 @@ export class View {
         case 'fling': play('fling'); fx.kick += 8; break;
         case 'snip': play('cut'); break;
         case 'puff': fx.burst(e.x, e.y, 3, 80, { r: 3, life: 0.3 }); break;
-        case 'rip': play('cut'); this.shakeBy(14); break;
+        case 'rip': play('cut'); this.shakeBy(14); fx.word(e.x, e.y - 50, '裂けた！', '#ff9a7a', 2.6); fx.burst(e.x, e.y, 14, 320, { k: 'str', cs: ['#d5efcf', '#2b7566', RED], r: 9 }); break;
+        case 'tear': play('cut'); fx.burst(e.x, e.y, 9, 200, { k: 'str', cs: [RED, '#fff6df'], r: 8 }); break;
+        case 'daze': play('snap'); for (let i = 0; i < 3; i++) fx.wave(e.x, e.y + 30, 90 + i * 60, '#fff6df'); break;
         default:
       }
     }
@@ -112,9 +115,10 @@ export class View {
     g.setTransform(s * z, 0, 0, s * z, -x0 * s * z, -y0 * s * z);
     // 案内
     if (signs) for (const q of this.map.signs) if (q.x > x0 - 160 && q.x < x0 + W + 160) { const a = signArt(q.id, this.dev); g.save(); g.translate(q.x, q.y); g.rotate(Math.sin(this.time * 0.9 + q.x) * 0.012); g.drawImage(a, -a.w / 2, -92, a.w, a.h); g.restore(); }
-    for (const m of w.movers) if (!m.off && m.def.kind !== 'lift' && m.def.kind !== 'press' && this.near(m, x0, W)) this.land.mover(g, m);
+    const FRONT = { lift: 1, press: 1, crumble: 1 };
+    for (const m of w.movers) if (!m.off && !FRONT[m.def.kind] && this.near(m, x0, W)) this.land.mover(g, m);
     this.land.draw(g, x0, y0, x0 + W, y0 + H);
-    for (const m of w.movers) if ((m.def.kind === 'lift' || m.def.kind === 'press') && this.near(m, x0, W)) { g.save(); if (m.shake) g.translate(Math.sin(this.time * 80) * 3, 0); if (m.def.kind === 'press') { g.fillStyle = '#6f7686'; g.fillRect((m.def.box[0] + m.def.box[2]) / 2 - 12, m.def.box[1] - 700, 24, 704 + m.oy); } this.land.mover(g, m); g.restore(); }
+    for (const m of w.movers) if (FRONT[m.def.kind] && !m.off && this.near(m, x0, W)) { g.save(); if (m.shake) g.translate(Math.sin(this.time * 80) * 3, 0); if (m.def.kind === 'crumble' && m.oy > 0) g.globalAlpha = Math.max(0, 1 - m.oy / 400); if (m.def.kind === 'press') { g.fillStyle = '#6f7686'; g.fillRect((m.def.box[0] + m.def.box[2]) / 2 - 12, m.def.box[1] - 700, 24, 704 + m.oy); } this.land.mover(g, m); g.restore(); }
     this.places(g, w, x0, W); this.winds(g, w, x0, W);
     // 影
     const gd = dropTo(w.map, w.movers, this.px, this.py, 300); if (!p.dead) shadowAt(g, this.px, this.py, gd, 17);
@@ -125,6 +129,7 @@ export class View {
     for (const e of vis) if (e.boss || e.part) drawEnt(g, w, e, ...pos(e), this.time);
     this.thread(g, w, pos);
     for (const e of vis) if (!(e.fixed || e.prop || e.boss || e.part)) drawEnt(g, w, e, ...pos(e), this.time);
+    bossMarks(g, w, this.time);
     this.marks(g, w, pos);
     let aim = null; if (p.aim > 0 && inp) { aim = aimAt(w, inp); this.aimLine(g, w, aim); }
     this.hero.draw(g, w, this.px, this.py, aim);
