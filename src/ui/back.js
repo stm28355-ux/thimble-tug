@@ -2,14 +2,14 @@
 import { cv, pat, patch, stitchLine, ellipse, button, seed, rnd, light, dark, tile } from './fabric.js';
 import { THEME } from './theme.js';
 
-const W = 2048; const H = 760;
+const W = 2048; const H = 960;
 const made = new Map();
 function hills(id, n) {
   const key = `${id}${n}`;
   if (made.has(key)) return made.get(key);
   const t = THEME[id]; const f = [t.far, t.mid, t.near][n];
   const c = cv(W, H); const g = c.getContext('2d'); seed(id.charCodeAt(1) * 10 + n);
-  const base = [250, 350, 460][n]; const amp = [90, 80, 60][n]; const ph = rnd() * 6; const k = [2, 3, 5][n];
+  const base = [450, 550, 660][n]; const amp = [90, 80, 60][n]; const ph = rnd() * 6; const k = [2, 3, 5][n];
   const y = (x) => base + Math.sin((x / W) * Math.PI * 2 * k + ph) * amp * 0.6 + Math.sin((x / W) * Math.PI * 2 * (k + 2) + ph * 2) * amp * 0.4;
   const top = []; for (let x = -40; x <= W + 40; x += 16) top.push([x, y(x)]);
   // 丘の後ろに立つ物

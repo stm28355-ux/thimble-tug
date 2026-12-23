@@ -1,10 +1,56 @@
-/* 見た目は入っていない（2026-12-22 に外した）。土台の配置・枠・色・書体を使い回して、3本続けて同じ見た目になったため。
-   ここにあるのは動きに要る物だけ。見た目は docs/plan.md の「画面の顔」を決めてから、ゲームごとに一から書く。
-   前のゲームの style.css を写さない。 */
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; }
-#app { user-select: none; -webkit-user-select: none; } /* ドラッグで文字を選ばせない（手順27） */
-img { -webkit-user-drag: none; }
-.dlg-back { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; }
-.dlg { background: Canvas; max-width: 95vw; max-height: 90vh; overflow: auto; } /* 透けない・画面から出ない */
+html, body { margin: 0; height: 100%; overflow: hidden; background: #f3e3c3; touch-action: none; }
+body, button, input { font-family: "UD Digi Kyokasho N-B", "UD デジタル 教科書体 N-B", "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Yu Gothic UI", sans-serif; color: #3a2230; user-select: none; -webkit-user-select: none; }
+#cv { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; touch-action: none; }
+body[data-screen="play"][data-dev="mouse"]:not([data-dialog]) #cv { cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34'><circle cx='17' cy='17' r='10' fill='none' stroke='%233a2230' stroke-width='5'/><circle cx='17' cy='17' r='10' fill='none' stroke='%23fff6df' stroke-width='2.4' stroke-dasharray='6 4'/><circle cx='17' cy='17' r='2.4' fill='%23e0402f'/></svg>") 17 17, crosshair; }
+
+/* 服のタグ（織りネーム）：右端が縫い込まれて、押すと引っぱられる */
+#tags { position: fixed; right: 0; bottom: 7vh; display: grid; gap: 12px; justify-items: end; }
+.tag { border: 0; background: repeating-linear-gradient(90deg, #0000 0 3px, #0000000a 3px 4px), #fffaf0; min-width: 210px; padding: 12px 40px 12px 24px; font-size: 20px; text-align: left; cursor: pointer; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); border-top: 3px solid #e0402f; border-bottom: 3px solid #e0402f; box-shadow: 0 5px 0 #3a22302e; position: relative; transform: translateX(14px); transition: transform .12s; }
+.tag::after { content: ""; position: absolute; right: 22px; top: 5px; bottom: 5px; border-left: 3px dashed #e0402f; }
+.tag:hover, .tag:focus-visible { transform: translateX(0); outline: none; background-color: #ffe9b8; }
+.tag small { display: block; font-size: 13px; opacity: .75; }
+.tag[data-main] { font-size: 26px; background-color: #ffd34d; }
+
+/* とめるボタン：縫いつけた4つ穴のボタン */
+#menu { position: fixed; right: 18px; top: 16px; width: 46px; height: 46px; border-radius: 50%; border: 0; cursor: pointer; background: radial-gradient(circle at 38% 38%, #3a2230 0 3px, #0000 3.6px), radial-gradient(circle at 62% 38%, #3a2230 0 3px, #0000 3.6px), radial-gradient(circle at 38% 62%, #3a2230 0 3px, #0000 3.6px), radial-gradient(circle at 62% 62%, #3a2230 0 3px, #0000 3.6px), radial-gradient(circle, #6db1b5 0 58%, #4b8c91 60% 70%, #8fcfd2 72%); box-shadow: 0 3px 0 #3a223066, inset 0 0 0 2px #3a2230; }
+#menu:hover { filter: brightness(1.08); }
+body:not([data-screen="play"]) #menu { display: none; }
+body:not([data-screen="title"]) #tags { display: none; }
+
+/* 窓：洗濯表示のタグ。上の両端が縫いつけてある */
+.dlg-back { position: fixed; inset: 0; z-index: 10; display: grid; place-items: start center; background: #3a223055; }
+.dlg { background: repeating-linear-gradient(0deg, #0000 0 3px, #00000008 3px 4px), #fffdf6; width: min(560px, 94vw); max-height: 96vh; overflow: auto; padding: 30px 34px 22px; box-shadow: 0 10px 0 #3a22302b, 0 0 0 1px #e8dcc4; border-bottom: 6px solid #e0402f; animation: drop .2s ease-out; }
+.dlg[data-kind="book"] { width: min(1010px, 96vw); }
+@keyframes drop { from { transform: translateY(-40px); } }
+.dlg::before { content: ""; display: block; border-top: 4px dashed #e0402f; margin: -12px -14px 14px; }
+.dlg h2 { margin: 0 0 12px; font-size: 24px; display: flex; justify-content: space-between; align-items: center; }
+.dlg .x { border: 0; background: none; font-size: 17px; cursor: pointer; border-bottom: 3px dashed #e0402f; padding: 6px 4px; }
+.row { display: grid; grid-template-columns: 170px 1fr; gap: 12px; align-items: center; min-height: 46px; border-bottom: 1px dashed #c9b79a; font-size: 17px; }
+.row input[type=range] { width: 100%; accent-color: #e0402f; }
+.row input[type=checkbox] { width: 24px; height: 24px; accent-color: #e0402f; }
+.row .pick { display: flex; gap: 8px; flex-wrap: wrap; }
+.pill { border: 2px solid #3a2230; background: #fff; border-radius: 5px; padding: 7px 12px; font-size: 16px; cursor: pointer; }
+.pill:hover { background: #ffe9b8; }
+.pill[aria-pressed=true] { background: #3a2230; color: #fff6df; }
+.dlg [data-dlg=foot] { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.dlg [data-dlg=foot] button { flex: 1 1 140px; border: 0; background: #f1e4c8; border-bottom: 4px dashed #e0402f; padding: 12px; font-size: 18px; cursor: pointer; }
+.dlg [data-dlg=foot] button[data-main] { background: #ffd34d; }
+.dlg [data-dlg=foot] button:hover { filter: brightness(1.05); }
+.keys { display: grid; grid-template-columns: auto repeat(3, 1fr); gap: 2px; font-size: 15px; margin: 4px 0 12px; }
+.keys > * { background: #f7eeda; padding: 7px 9px; }
+.keys > b { background: #ead9b6; }
+/* 布見本帳 */
+.book { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 12px; }
+.sw { display: grid; grid-template-columns: 78px 1fr; gap: 10px; background: #f7eeda; padding: 8px; min-height: 96px; }
+.sw canvas { width: 78px; height: 78px; }
+.sw b { font-size: 16px; display: block; }
+.sw i { font-style: normal; font-size: 13px; background: #3a2230; color: #ffd34d; padding: 1px 7px; display: inline-block; margin: 2px 0; }
+.sw p { margin: 2px 0 0; font-size: 13.5px; line-height: 1.45; }
+.dlg h3 { margin: 16px 0 8px; font-size: 18px; border-bottom: 3px dashed #e0402f; padding-bottom: 4px; }
+.stat { display: grid; grid-template-columns: 1fr auto; font-size: 17px; }
+.stat > * { padding: 5px 2px; border-bottom: 1px dashed #c9b79a; }
+.stat b { font-size: 20px; }
+@media (max-width: 560px) { .row { grid-template-columns: 1fr; padding: 6px 0; } .dlg { padding: 26px 18px 18px; } .keys { font-size: 13px; } .tag { min-width: 170px; } }
+@media (max-height: 480px) { .tag { padding: 6px 36px 6px 18px; font-size: 16px; } .tag[data-main] { font-size: 19px; } #tags { gap: 7px; bottom: 3vh; } .tag small { display: none; } }

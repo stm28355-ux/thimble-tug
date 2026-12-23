@@ -2,14 +2,15 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Thimble Tug</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M5 27 9 8q7-7 14 0l4 19q-11 5-22 0z' fill='%23c3cad6' stroke='%233a2230' stroke-width='2'/><path d='M5 27q11 5 22 0' stroke='%23e0402f' stroke-width='4' fill='none'/></svg>">
 <link rel="stylesheet" href="style.css">
 </head>
-<!-- 仮の画面。骨組み（どこに何を置くか）は入れていない。docs/plan.md の「画面の顔」を決めてから、ここに描く。
-     決めたら data-face に一言を書く（none のまま 0.2.0 に上げるとテストが止める） -->
-<body data-screen="start" data-face="none">
-<div id="app"></div>
+<body data-screen="title" data-face="縫い合わせた布の世界が画面ぜんぶ。刺しゅう枠から入る">
+<canvas id="cv"></canvas>
+<nav id="tags"></nav>
+<button id="menu" data-act="menu" aria-label="とめる・設定"></button>
 <div id="dialog-root"></div>
 <script type="module" src="src/ui/main.js"></script>
 </body>

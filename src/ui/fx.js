@@ -1,5 +1,5 @@
 // 効果：綿・糸くず・刺しゅうの火花・数字・ゆれ
-import { xstitch, light } from './fabric.js';
+import { xstitch, light, FONT } from './fabric.js';
 import { INK, RED } from './theme.js';
 const TAU = Math.PI * 2;
 export class Fx {
@@ -33,7 +33,7 @@ export class Fx {
       if (q.word) { const c = xstitch(q.s, q.word, q.cell, { outline: INK, px: 16 }); g.globalAlpha = Math.min(1, (1.6 - q.t) * 3); g.drawImage(c, q.x - c.lw / 2, q.y - c.lh, c.lw, c.lh); g.globalAlpha = 1; continue; }
       const n = q.s.length; const cell = q.big ? Math.min(9, 4.6 + Math.log10(Math.max(1, Number(q.s.replace(/,/g, '')))) * 1.35) : 3.1; const c = xstitch(q.s, q.big ? '#ffd34d' : '#fff6df', cell, { outline: INK });
       const life = q.big ? 1.5 : 0.9; const k = q.t < 0.1 ? 0.5 + (q.t / 0.1) * 0.8 : 1.3 - Math.min(0.3, (q.t - 0.1) * 2.6); g.globalAlpha = Math.min(1, (life - q.t) * 4);
-      g.save(); g.translate(q.x, q.y); g.scale(k, k); g.drawImage(c, -c.lw / 2, -c.lh / 2, c.lw, c.lh); if (q.sub) { const s = xstitch(q.sub, '#fff6df', 2.5, { outline: INK, px: 14 }); g.drawImage(s, -s.lw / 2, c.lh / 2 + 3, s.lw, s.lh); } g.restore(); g.globalAlpha = 1; if (n > 99) break;
+      g.save(); g.translate(q.x, q.y); g.scale(k, k); g.drawImage(c, -c.lw / 2, -c.lh / 2, c.lw, c.lh); if (q.sub) { g.font = `bold 15px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'top'; g.lineJoin = 'round'; g.strokeStyle = INK; g.lineWidth = 5; g.strokeText(q.sub, 0, c.lh / 2 + 1); g.fillStyle = '#fff6df'; g.fillText(q.sub, 0, c.lh / 2 + 1); } g.restore(); g.globalAlpha = 1; if (n > 99) break;
     }
   }
 }

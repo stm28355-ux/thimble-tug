@@ -6,6 +6,7 @@
 // 盤を canvas で描くなら、置く・回す・動かす・選ぶを note('盤', '置く:種類:x,y') で残す。canvas の押しはここでは「空き」になり、何をしたか読めない（Glimmer Glade は盤の押し 348 回が全部「空き」だった）。
 // 盤を種（番号）から作るなら、始めた時に note('盤', '始める:面の名前:種') を残す。人の遊んだ回を、心臓部で組み立て直せる（Reel Rewind は残しておらず、写真から探した）。
 import { VERSION } from '../version.js';
+import { allRuns } from './record.js';
 
 const ID = 'thimble-tug';
 const MAX = 20000;
@@ -74,7 +75,7 @@ export function startPlaylog() {
 
 export function exportPlaylog() {
   keep();
-  const data = { game: ID, version: VERSION, start: new Date(t0).toISOString(), cols: ['ミリ秒', '種類', '画面', '何'], log };
+  const data = { game: ID, version: VERSION, start: new Date(t0).toISOString(), cols: ['ミリ秒', '種類', '画面', '何'], log, runs: allRuns() };
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
   a.download = `${ID}-操作の記録.json`;

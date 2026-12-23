@@ -117,7 +117,7 @@ export function impact(w, x, y, P, hits, q) {
   w.stop = Math.min(16, 5 + Math.round(Math.log2(P + 1)));
   let kills = 0;
   let bells = w.up.bell ? 1 : 0;
-  ev(w, 'impact', { x, y, P, n: q.n, W: q.W, mult: q.mult });
+  ev(w, 'impact', { x, y, P, n: q.n, W: q.W, mult: q.mult, foes: hits.filter((e) => e.foe).length });
   let i = 0;
   const tot = hits.length;
   for (const e of hits) {
@@ -126,7 +126,7 @@ export function impact(w, x, y, P, hits, q) {
     if (e.prop) { if (e.id !== q.heavy || e.k !== 'weight') { e.gone = K[e.k].back * 120; } else e.sway = 1; continue; }
     if (e.fixed) continue;
     const a = tot > 1 ? (i++ / tot) * Math.PI * 2 : -Math.PI / 2;
-    if (hurtFoe(w, e, P)) kills++;
+    if (hurtFoe(w, e, P, true)) kills++;
     else if (!e.boss && !e.part) { e.stun = 100; if (e.id !== q.heavy) { e.vx = Math.cos(a) * 240; e.vy = -260 + Math.sin(a) * 80; } }
   }
   if (bells) {
@@ -144,14 +144,14 @@ export function impact(w, x, y, P, hits, q) {
 }
 
 // 敵に威力を当てる。倒したら true
-export function hurtFoe(w, e, P) {
-  if (e.part) { const b = byId(w, e.owner); return b ? hurtFoe(w, b, P) : false; }
+export function hurtFoe(w, e, P, near = false) {
+  if (e.part) { const b = byId(w, e.owner); return b ? hurtFoe(w, b, P, near) : false; }
   if (e.shield > 0) { ev(w, 'dmg', { x: e.x, y: e.y - e.r, P: 0 }); return false; }
   if (e.boss) { if (e.hitT > 0 && e.hitP >= P) return false; P -= e.hitT > 0 ? e.hitP : 0; e.hitP = (e.hitT > 0 ? e.hitP : 0) + P; e.hitT = 14; }
   w.stat.dmg += Math.min(P, e.hp);
   e.hp -= P;
   e.flash = 14;
-  ev(w, 'dmg', { x: e.x, y: e.y - e.r, P, boss: !!e.boss });
+  ev(w, 'dmg', { x: e.x, y: e.y - e.r, P, near });
   if (e.hp > 0) return false;
   e.hp = 0;
   e.dead = true;

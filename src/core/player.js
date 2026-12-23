@@ -253,7 +253,7 @@ function stepDash(w) {
   if (!end) return;
   p.dash = null;
   const k = d.got ? F.keep * 0.8 : F.keep;
-  p.vx = d.dx * F.dashV * k; p.vy = d.dy * F.dashV * (d.dy < 0 ? k * 0.8 : k * 0.6);
+  p.vx = d.dx * F.dashV * k; p.vy = d.dy * F.dashV * (d.dy < 0 ? k * 0.68 : k * 0.6);
   p.hover = d.got ? F.stitchHover : F.hoverT;
   p.jumping = false;
   if (OUT.ground) { p.ground = true; p.gx = OUT.gx; p.gy = OUT.gy; p.vy = 0; p.gone = !!OUT.ground.one; p.on = OUT.mover ? OUT.mover.i : null; ev(w, 'land', { x: p.x, y: p.y + p.r, v: 200, mat: OUT.ground.mat }); }
