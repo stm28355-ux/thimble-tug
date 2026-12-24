@@ -13,7 +13,7 @@ export function startInput(cv) {
     if (!state.enabled) return;
     down.add(e.code);
     if (JUMP.includes(e.code)) tap.j = 1; if (DASH.includes(e.code)) { tap.d = 1; state.device = 'keys'; } if (PULL.includes(e.code)) tap.p = 1;
-    if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
+    if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code) || (e.code === 'Tab' && document.body.dataset.screen !== 'title')) e.preventDefault();
     listeners.any?.(e.code);
   });
   addEventListener('keyup', (e) => down.delete(e.code));
@@ -39,7 +39,9 @@ function startTouch(e) { const t = { k: side(e), x0: e.clientX, y0: e.clientY, x
 function moveTouch(e) { const t = touch.get(e.pointerId); if (t) { t.x = e.clientX; t.y = e.clientY; if (t.k === 'act' && Math.hypot(t.x - t.x0, t.y - t.y0) > 24) t.aim = true; } }
 function endTouch(e) { const t = touch.get(e.pointerId); if (!t) return; touch.delete(e.pointerId); if (t.k === 'act' && !t.aim) tap.j = 12; else if (t.k === 'act') t.done = true; }
 
-let pad = null; let padWas = {};
+let pad = null;
+export const padWas = new Set(); export const padHeld = new Set(); // 前のコマで押していたボタン・窓で押したまま離していないボタン（padmenu.js と分け合う）
+export const getPad = () => [...(navigator.getGamepads?.() ?? [])].find((q) => q && q.connected);
 const Q = (v) => Math.round(Math.max(-1, Math.min(1, v)) * 4) / 4;
 // px, py：画面の中の主人公の場所
 export function readPad(px, py) {
@@ -53,9 +55,10 @@ export function readPad(px, py) {
     if (t.k === 'move') { const dx = t.x - t.x0; const dy = t.y - t.y0; if (Math.hypot(dx, dy) > 10) { o.x = Q(dx / 34); o.y = Q(dy / 40); } } else if (t.k === 'act' && t.aim) { o.d = 1; o.a = ((Math.round((Math.atan2(t.y - t.y0, t.x - t.x0) / (Math.PI * 2)) * 256) % 256) + 256) % 256; lastA = o.a; } else if (t.k === 'act' && performance.now() - t.t > 110) o.j = 1; else if (t.k === 'pull') o.p = 1;
   }
   if (state.device === 'touch' && o.a < 0 && lastA >= 0) o.a = lastA;
-  const g = [...(navigator.getGamepads?.() ?? [])].find((q) => q && q.connected);
+  const g = getPad();
   if (g) {
-    const b = (i) => g.buttons[i]?.pressed; const ax = g.axes[0] || 0; const ay = g.axes[1] || 0; const rx = g.axes[2] || 0; const ry = g.axes[3] || 0;
+    for (const i of padHeld) if (!g.buttons[i]?.pressed) padHeld.delete(i);
+    const b = (i) => g.buttons[i]?.pressed && !padHeld.has(i); const ax = g.axes[0] || 0; const ay = g.axes[1] || 0; const rx = g.axes[2] || 0; const ry = g.axes[3] || 0;
     const used = Math.hypot(ax, ay) > 0.35 || g.buttons.some((q) => q.pressed); if (used) state.device = 'pad';
     if (state.device === 'pad') {
       if (Math.hypot(ax, ay) > 0.3) { o.x = Math.abs(ax) > 0.25 ? Q(ax) : 0; o.y = Math.abs(ay) > 0.35 ? Q(ay) : 0; }
@@ -63,9 +66,8 @@ export function readPad(px, py) {
       o.j = b(0) || o.j ? 1 : 0; o.d = b(2) || b(7) || b(5) || o.d ? 1 : 0; o.p = b(1) || b(3) || b(6) || b(4) || o.p ? 1 : 0;
       const v = Math.hypot(rx, ry) > 0.45 ? [rx, ry] : Math.hypot(ax, ay) > 0.4 ? [ax, ay] : null;
       if (v) o.a = ((Math.round((Math.atan2(v[1], v[0]) / (Math.PI * 2)) * 256) % 256) + 256) % 256;
-      if (b(9) && !padWas[9]) listeners.any?.('Escape');
-      if (b(0) && !padWas[0]) listeners.any?.('pad');
-      padWas = { 0: b(0), 9: b(9) };
+      const st = b(9) && !padWas.has(9); const wk = b(0) && !padWas.has(0); padWas.clear(); g.buttons.forEach((q, i) => { if (q.pressed) padWas.add(i); });
+      if (st) listeners.any?.('Escape'); if (wk) listeners.any?.('pad');
     }
     pad = g;
   }

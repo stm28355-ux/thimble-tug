@@ -6,6 +6,7 @@ import { load, save, wipe, loadSettings, saveSettings, loadRecords, saveRecords,
 import { wake, play, setAudio, musicTick, music } from './audio.js';
 import { openDialog, closeDialog, dialogOpen, setDialogFace } from './dialog.js';
 import { View } from './view.js';
+import { menuTick } from './padmenu.js';
 import { startInput, readPad, endFrame, state as pad, listeners, touch } from './input.js';
 import { openBook } from './book.js';
 import { startPlaylog, exportPlaylog, note } from './playlog.js';
@@ -118,13 +119,14 @@ function frame(ms) {
   const dt = Math.min(0.1, ms / 1000);
   if (window.__manual) return; if (window.__freeze) { view.draw(w, { ...G.IDLE, ...window.__hold }); return; }
   const run = !paused && !dialogOpen() && (mode === 'play' || mode === 'opening');
-  if (mode === 'title') { readPad(0, 0); w.t++; view.update(w, dt, true); }
+  menuTick(ms);
+  if (mode === 'title') { w.t++; view.update(w, dt, true); }
   if (run) { if (!TEST) watchSpeed(ms); if (mode === 'play') simulate(dt); view.events(w); view.update(w, dt); rec.playSec += dt; if (endT > 0) { endT -= dt; if (endT <= 0) openEnd(); } }
   view.dev = pad.device; document.body.dataset.dev = pad.device;
   if (view.cam) { view.draw(w, inp, { hud: mode === 'play', signs: mode !== 'title' && !(mode === 'opening' && hoop < 0.5) }); if (mode !== 'play') drawHoop(dt); else touchUi(view.g); }
   musicTick(); endFrame();
 }
-listeners.any = (c) => { if (c === 'Escape' && mode === 'play' && !dialogOpen()) act('menu'); else if (mode === 'title' && !dialogOpen() && (c === 'Enter' || c === 'Space' || c === 'KeyZ' || c === 'pad') && document.activeElement?.dataset?.act == null) act(saved() ? 'go:cont' : 'go:new'); else wake(); };
+listeners.any = (c) => { if (c === 'Escape' && mode === 'play' && !dialogOpen()) act('menu'); else if (mode === 'title' && !dialogOpen() && (c === 'Enter' || c === 'Space' || c === 'KeyZ') && document.activeElement?.dataset?.act == null) act(saved() ? 'go:cont' : 'go:new'); else wake(); };
 addEventListener('resize', () => view.resize());
 addEventListener('beforeunload', () => { if (mode === 'play') { bank(); persist(); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play' && !dialogOpen() && !TEST) act('menu'); });
